@@ -5,6 +5,8 @@
 			"expression" : "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/*.h",
 			"paths" : 
 			[
+				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/UI.h",
+				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/assets.h",
 				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/combat.h",
 				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/database.h",
 				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/deck.h",
@@ -24,6 +26,8 @@
 			"expression" : "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/*.c",
 			"paths" : 
 			[
+				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/UI.c",
+				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/assets.c",
 				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/combat.c",
 				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/database.c",
 				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/deck.c",

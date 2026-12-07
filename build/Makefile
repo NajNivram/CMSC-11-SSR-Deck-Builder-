@@ -291,6 +291,54 @@ install_prep/all: cmake_check_build_system
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 install_prep/all
 .PHONY : install_prep/all
 
+Source/UI.obj: Source/UI.c.obj
+.PHONY : Source/UI.obj
+
+# target to build an object file
+Source/UI.c.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\build.make CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/UI.c.obj
+.PHONY : Source/UI.c.obj
+
+Source/UI.i: Source/UI.c.i
+.PHONY : Source/UI.i
+
+# target to preprocess a source file
+Source/UI.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\build.make CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/UI.c.i
+.PHONY : Source/UI.c.i
+
+Source/UI.s: Source/UI.c.s
+.PHONY : Source/UI.s
+
+# target to generate assembly for a file
+Source/UI.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\build.make CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/UI.c.s
+.PHONY : Source/UI.c.s
+
+Source/assets.obj: Source/assets.c.obj
+.PHONY : Source/assets.obj
+
+# target to build an object file
+Source/assets.c.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\build.make CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/assets.c.obj
+.PHONY : Source/assets.c.obj
+
+Source/assets.i: Source/assets.c.i
+.PHONY : Source/assets.i
+
+# target to preprocess a source file
+Source/assets.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\build.make CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/assets.c.i
+.PHONY : Source/assets.c.i
+
+Source/assets.s: Source/assets.c.s
+.PHONY : Source/assets.s
+
+# target to generate assembly for a file
+Source/assets.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\build.make CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/assets.c.s
+.PHONY : Source/assets.c.s
+
 Source/combat.obj: Source/combat.c.obj
 .PHONY : Source/combat.obj
 
@@ -456,6 +504,12 @@ help:
 	@echo ... SDL_uclibc
 	@echo ... glfw
 	@echo ... raylib
+	@echo ... Source/UI.obj
+	@echo ... Source/UI.i
+	@echo ... Source/UI.s
+	@echo ... Source/assets.obj
+	@echo ... Source/assets.i
+	@echo ... Source/assets.s
 	@echo ... Source/combat.obj
 	@echo ... Source/combat.i
 	@echo ... Source/combat.s

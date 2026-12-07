@@ -50,6 +50,35 @@ int selectNextTile(const MapStep map[], int currentPosition, int floorSize) {
     return currentPosition + 1;
 }
 
+void completeCurrentTile(MapTileType tileType, MC *mc, const MapStep areaMap[],
+                         int *mapProgression, int *mapLane) {
+    switch (tileType) {
+        case MAP_TILE_COMBAT:
+        case MAP_TILE_ELITE:
+            mc->sp += 100;
+            break;
+        case MAP_TILE_MINIBOSS:
+            mc->sp += 300;
+            break;
+        case MAP_TILE_BOSS:
+            mc->sp += 500;
+            break;
+        default:
+            break;
+    }
+
+    const int previousProgression = *mapProgression;
+    const int nextProgression = selectNextTile(areaMap, *mapProgression, MAP_STEP_COUNT);
+    if (nextProgression >= 0) {
+        *mapProgression = nextProgression;
+    }
+
+    if (!mapStepHasBranches(previousProgression) ||
+        !mapStepHasBranches(*mapProgression)) {
+        *mapLane = -1;
+    }
+}
+
 const char *mapTileLabel(MapTileType tileType) {
     switch (tileType) {
         case MAP_TILE_START: return "START";
@@ -102,7 +131,7 @@ static int roll_card_rarity(void) {
 }
 
 // handles the merchant shop where items are rolled by rarity and prices scale accordingly
-void handleShop(Deck *masterDeck, int *soulPoints) {
+void handleShop(Deck *masterDeck, MC *mc) {
     // static counter so rerolls remember how many times we rolled (first 3 are free!)
     static int rerollCount = 0;
     
@@ -127,7 +156,7 @@ void handleShop(Deck *masterDeck, int *soulPoints) {
 }
 
 // handles camp choices: exile cards, heal, or leave (guarded strictly by the area deck limit)
-void handleCamp(Deck *masterDeck, int *playerHP, int maxHP, int *soulPoints, int areaDeckLimit) {
+void handleCamp(Deck *masterDeck, MC *mc, int areaDeckLimit) {
     int inCamp = 1;
 
     while (inCamp) {
@@ -135,7 +164,7 @@ void handleCamp(Deck *masterDeck, int *playerHP, int maxHP, int *soulPoints, int
         
         // option 1: exile cards (permanently remove card from masterDeck, gain soul points)
         
-        // option 2: heal (pay soul points to restore playerHP up to maxHP)
+        // option 2: heal (pay mc->sp to restore mc->player.current_hp up to max_hp)
         
         // option 3: leave (this has Jade's strict guardrail!)
         // you can ONLY leave if your deck count is under or equal to the area limit
@@ -156,7 +185,7 @@ void handleCamp(Deck *masterDeck, int *playerHP, int maxHP, int *soulPoints, int
 // and handle random events that can occur in the game
 
 // routes the player to the correct game subsystem depending on the tile type they landed on
-void resolveTileEvent(MapTileType tileType, int *playerHP, int *soulPoints, Deck *masterDeck) {
+void resolveTileEvent(MapTileType tileType, MC *mc, Deck *masterDeck) {
     switch (tileType) {
         case MAP_TILE_COMBAT:
         case MAP_TILE_ELITE:
@@ -166,17 +195,17 @@ void resolveTileEvent(MapTileType tileType, int *playerHP, int *soulPoints, Deck
             break;
             
         case MAP_TILE_SHOP:
-            handleShop(masterDeck, soulPoints);
+            handleShop(masterDeck, mc);
             break;
             
         case MAP_TILE_CAMP:
-            // default maxHP set to 100 and area deck limit set to 20 for backend safety
-            handleCamp(masterDeck, playerHP, 100, soulPoints, 20);
+            // area deck limit set to 20 for backend safety
+            handleCamp(masterDeck, mc, 20);
             break;
             
         case MAP_TILE_EVENT:
             // triggers random mystery events (placeholder event 1, choice 1)
-            triggerRandomEvent(1, 1, playerHP, soulPoints, masterDeck);
+            triggerRandomEvent(1, 1, mc, masterDeck);
             break;
             
         default:
@@ -185,14 +214,14 @@ void resolveTileEvent(MapTileType tileType, int *playerHP, int *soulPoints, Deck
 }
 
 // handles mystery events that can replace intermediate tiles, offering choices and outcomes (like card trades or HP gambles)
-void triggerRandomEvent(int eventID, int choiceIndex, int *playerHP, int *soulPoints, Deck *masterDeck) {
+void triggerRandomEvent(int eventID, int choiceIndex, MC *mc, Deck *masterDeck) {
     // switch case for different random event scenarios based on Cyan's design doc
     switch (eventID) {
         case 1:
             // e.g., Strange Altar: trade 10 health for 20 soul points
             if (choiceIndex == 1) {
-                *playerHP -= 10;
-                *soulPoints += 20;
+                mc->player.current_hp -= 10;
+                mc->sp += 20;
             }
             break;
             

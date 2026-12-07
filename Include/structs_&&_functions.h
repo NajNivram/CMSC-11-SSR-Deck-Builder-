@@ -70,7 +70,7 @@ typedef struct {
 
 typedef struct {
     Fighter player;
-    //prolly gonna add more here
+    int sp;
 } MC;
 
 /* this struct represents card collections
@@ -82,7 +82,7 @@ typedef struct {
 
 /* this should be the entire state of the game reader */
 typedef struct {
-    Fighter player;
+    MC *mc;
     Fighter enemy;
     Card player_slots[BOARD_SLOTS];
     Card enemy_slots[BOARD_SLOTS];
@@ -101,16 +101,16 @@ void generateAreaMap(int map[], int floorSize, int areaNumber);
 int selectNextTile(const int map[], int currentPosition);
 
 /* uncovers/reveals the mystery tile type and branches to combat, shop, camp, or event */
-void resolveTileEvent(int tileType, int *playerHP, int *soulPoints, Deck *masterDeck);
+void resolveTileEvent(int tileType, MC *mc, Deck *masterDeck);
 
 /* handles merchant transactions (purchasing new cards or purging cards) heh */
-void handleShop(Deck *masterDeck, int *soulPoints);
+void handleShop(Deck *masterDeck, MC *mc);
 
 /* handles camp choices: delete card, pay soul points for whutever (i forgot), or leave */
-void handleCamp(Deck *masterDeck, int *playerHP, int maxHP, int *soulPoints, int areaDeckLimit);
+void handleCamp(Deck *masterDeck, MC *mc, int areaDeckLimit);
 
 /* resolves random text/quiz events and applies outcome rewards/penalties */
-void triggerRandomEvent(int eventID, int choiceIndex, int *playerHP, int *soulPoints, Deck *masterDeck);
+void triggerRandomEvent(int eventID, int choiceIndex, MC *mc, Deck *masterDeck);
 
 /* transitions to the next area after defeating a boss (or Area 0 tutorial dummy) */
 void advanceToNextArea(int *currentArea, int *currentFloor, int map[], int floorSize);
@@ -119,7 +119,7 @@ void advanceToNextArea(int *currentArea, int *currentFloor, int map[], int floor
 /* --- functions for battle & decks of cards --- */
 
 /* resets battle state, clears buffs/debuffs, and loads enemy */
-void initializeBattle(Battle *battle, int startingHP, const Deck *masterDeck, Fighter enemyData);
+void initializeBattle(Battle *battle, MC *mc, const Deck *masterDeck, Fighter enemyData);
 
 /* RNG WOOOOOOOOOOOOOOO, it randomizes card order in the draw pile or recycled discard pile */
 void shuffleDeck(Deck *deck);

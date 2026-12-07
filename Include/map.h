@@ -26,22 +26,24 @@ void generateAreaMap(MapStep map[], int floorSize, int areaNumber);
 
 /* prompts the player to select and move to the next connected tile */
 int selectNextTile(const MapStep map[], int currentPosition, int floorSize);
+void completeCurrentTile(MapTileType tileType, MC *mc, const MapStep areaMap[],
+                         int *mapProgression, int *mapLane);
 
 bool mapStepHasBranches(int step);
 const char *mapTileLabel(MapTileType tileType);
 GameScreen mapTileScreen(MapTileType tileType);
 
 /* uncovers/reveals the mystery tile type and branches to combat, shop, camp, or event */
-void resolveTileEvent(MapTileType tileType, int *playerHP, int *soulPoints, Deck *masterDeck);
+void resolveTileEvent(MapTileType tileType, MC *mc, Deck *masterDeck);
 
 /* handles merchant transactions (purchasing new cards or purging cards) */
-void handleShop(Deck *masterDeck, int *soulPoints);
+void handleShop(Deck *masterDeck, MC *mc);
 
 /* handles camp choices: delete card, heal, or leave */
-void handleCamp(Deck *masterDeck, int *playerHP, int maxHP, int *soulPoints, int areaDeckLimit);
+void handleCamp(Deck *masterDeck, MC *mc, int areaDeckLimit);
 
 /* resolves random text/quiz events and applies outcome rewards/penalties */
-void triggerRandomEvent(int eventID, int choiceIndex, int *playerHP, int *soulPoints, Deck *masterDeck);
+void triggerRandomEvent(int eventID, int choiceIndex, MC *mc, Deck *masterDeck);
 
 /* transitions to the next area after defeating a boss */
 void advanceToNextArea(int *currentArea, int *currentFloor, MapStep map[], int floorSize);

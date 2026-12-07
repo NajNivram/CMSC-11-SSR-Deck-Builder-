@@ -1,5 +1,7 @@
 #include "raylib.h"
+#include "../Include/assets.h"
 #include "../Include/tween.h"
+#include "../Include/UI.h"
 #include "../Include/structs.h"
 #include "../Include/database.h"
 #include "../Include/deck.h"
@@ -9,9 +11,6 @@
 
 #define MAX_DATABASE_CARDS 500 // new safety limit for our card array CUZ CYAN HUMOROUSLY SAID 500
 
-bool DrawClearButton(Rectangle, const char*, int, Color, Color);
-bool DrawButton(Rectangle, const char*, int, Color, Color, Color, Color);
-static void DrawCenteredText(Rectangle, const char*, int, Color);
 
 // this is the main function that initializes the window and loads the card database
 int main(void)
@@ -32,7 +31,10 @@ int main(void)
     initializeStartingDeck(&playerMasterDeck, cardDatabase, MAX_DATABASE_CARDS);
 
     //hero stuff
-    Fighter MC = {"guy", 50, 50};
+    MC mc = {0};
+    strcpy(mc.player.name, "guy");
+    mc.player.max_hp = 50;
+    mc.player.current_hp = 40;
 
     //buttons
     Rectangle PlayBtn = { 1000, 450, 200, 60 };
@@ -46,19 +48,44 @@ int main(void)
 
     Vector2 HeroPosition = { 1.0f , 110.0f };
     
-    //sprites
-    Texture2D background = LoadTexture("Assets/Sprites/ui elements/StartScreen.png");
-    Texture2D logo = LoadTexture("Assets/Sprites/ui elements/StartScreenLogo.png");
-    Texture2D DeckBG = LoadTexture("Assets/Sprites/ui elements/DeckBG.png");
-    Texture2D Hero = LoadTexture("Assets/Sprites/placeholder assets/p_idl_kurokami.png");
-    Texture2D forestFloor = LoadTexture("Assets/Sprites/bg elements/bg_forest1_floor.png");
-    Texture2D forestBackground = LoadTexture("Assets/Sprites/bg elements/bg_forest1.png");
+    GameAssets assets = {0};
+    if (!LoadGameAssets(&assets)) {
+        CloseWindow();
+        return 1;
+    }
+
+    const Rectangle squareTileSource = {0.0f, 0.0f, 320.0f, 320.0f};
+    const Rectangle panelTileSource = {0.0f, 330.0f, 320.0f, 710.0f};
+    const Rectangle currentLocationIconSource = {3.0f, 13.0f, 253.0f, 252.0f};
+    const Rectangle heroSource = {181.0f, 98.0f, 576.0f, 505.0f};
+    const Rectangle enemySpriteSources[5] = {
+        {29.0f, 119.0f, 695.0f, 422.0f},
+        {153.0f, 147.0f, 624.0f, 510.0f},
+        {135.0f, 206.0f, 1038.0f, 578.0f},
+        {583.0f, 122.0f, 740.0f, 724.0f},
+        {110.0f, 182.0f, 515.0f, 395.0f}
+    };
+    const char *enemyNames[5] = {"Scuttlebug", "Spirr", "Manti", "Gein", "Danger"};
+    const int enemyMaxHealth[5] = {10, 15, 20, 30, 35};
+    const char *battleCardNames[4] = {"Forward Slash", "Deep Cut", "Heal", "Block"};
+    const BattleCardType battleCardTypes[4] = {
+        BATTLE_CARD_FORWARD_SLASH, BATTLE_CARD_DEEP_CUT,
+        BATTLE_CARD_HEAL, BATTLE_CARD_BLOCK
+    };
 
     const float heroScale = 0.5f;
-    const int heroBottomY = (int)(HeroPosition.y + Hero.height * heroScale);
-    const int forestFloorVisibleTop = forestFloor.height - 16;
+    const int heroBottomY = (int)(HeroPosition.y + heroSource.height * heroScale);
+    const Rectangle heroBounds = {
+        HeroPosition.x,
+        HeroPosition.y,
+        heroSource.width * heroScale,
+        heroSource.height * heroScale
+    };
+    const int forestFloorVisibleTop = assets.forestFloor.height - 16;
     const Vector2 forestFloorPosition = {0.0f, (float)(heroBottomY - forestFloorVisibleTop - 2)};
-    const Vector2 forestBackgroundPosition = {0.0f, (float)(heroBottomY - forestBackground.height)};
+    const Vector2 forestBackgroundPosition = {
+        0.0f, (float)(heroBottomY - assets.forestBackground.height)
+    };
     posY = heroBottomY;
     rectHeight = screenHeight - posY;
 
@@ -66,7 +93,15 @@ int main(void)
     generateAreaMap(areaMap, MAP_STEP_COUNT, 1);
     int mapProgression = 1;
     int mapLane = -1;
+    int currentMapLane = -1;
     MapTileType selectedMapTile = MAP_TILE_START;
+    int currentEnemyIndex = -1;
+    Fighter enemy = {0};
+    enemy.max_hp = 35;
+    enemy.current_hp = enemy.max_hp;
+    BattleCardType battleSlotCards[BOARD_SLOTS] = {
+        BATTLE_CARD_EMPTY, BATTLE_CARD_EMPTY, BATTLE_CARD_EMPTY, BATTLE_CARD_EMPTY
+    };
 
     GameScreen currentScreen = SCREEN_MENU;
     
@@ -79,13 +114,15 @@ int main(void)
         
         // start with the main menu or deck builder screen here
 
-        Rectangle source = { 0.0f, 0.0f, (float)background.width, (float)background.height };
+        Rectangle source = {
+            0.0f, 0.0f, (float)assets.background.width, (float)assets.background.height
+        };
         Rectangle dest   = { 0.0f, 0.0f, (float)screenWidth, (float)screenHeight };
         Vector2 origin   = { 0.0f, 0.0f };
         Vector2 left = {1.0f, 0.0f};
 
-        DrawTexturePro(background, source, dest, origin, 0.0f, WHITE);
-        DrawTextureEx(logo, left, 0.0f, 0.7f, WHITE);
+        DrawTexturePro(assets.background, source, dest, origin, 0.0f, WHITE);
+        DrawTextureEx(assets.logo, left, 0.0f, 0.7f, WHITE);
 
         if (DrawClearButton(PlayBtn, "Play", 40, WHITE, LIGHTGRAY)) {
             currentScreen = SCREEN_MAP;
@@ -106,14 +143,14 @@ int main(void)
         ClearBackground(BLANK);
 
         DrawRectangle(posX, posY, rectWidth, rectHeight, DARKBLUE);
-        DrawTextureEx(forestBackground, forestBackgroundPosition, 0.0f, 1.0f, WHITE);
-        DrawTextureEx(forestFloor, forestFloorPosition, 0.0f, 1.0f, WHITE);
-        DrawTextureEx(Hero, HeroPosition, 0.0f, heroScale, WHITE);
+        DrawTextureEx(assets.forestBackground, forestBackgroundPosition, 0.0f, 1.0f, WHITE);
+        DrawTextureEx(assets.forestFloor, forestFloorPosition, 0.0f, 1.0f, WHITE);
+        DrawTexturePro(assets.hero, heroSource, heroBounds, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
 
         const int panelCount = MAP_STEP_COUNT;
-        const int panelWidth = 50;
+        const int panelWidth = 64;
         const int panelHeight = 160;
-        const int panelGap = 20;
+        const int panelGap = 10;
         const int panelRowWidth = panelCount * panelWidth + (panelCount - 1) * panelGap;
         const int panelStride = panelWidth + panelGap;
         const int panelStartX = posX + (rectWidth - panelRowWidth) / 2;
@@ -132,39 +169,89 @@ int main(void)
                                           (float)panelWidth, (float)panelWidth};
                 bool topSelectable = i == mapProgression && (mapLane == -1 || mapLane == 0);
                 bool bottomSelectable = i == mapProgression && (mapLane == -1 || mapLane == 1);
+                bool topCurrentLocation = i == mapProgression - 1 && currentMapLane == 0;
+                bool bottomCurrentLocation = i == mapProgression - 1 && currentMapLane == 1;
+                bool completed = i < mapProgression;
+                Rectangle topIconSource = topCurrentLocation
+                                              ? currentLocationIconSource
+                                              : MapTileIconSource(areaMap[i].top);
+                Rectangle bottomIconSource = bottomCurrentLocation
+                                                 ? currentLocationIconSource
+                                                 : MapTileIconSource(areaMap[i].bottom);
 
-                DrawRectangleRec(topBounds, WHITE);
-                DrawRectangleLinesEx(topBounds, 2.0f, topSelectable ? GOLD : DARKGRAY);
-                DrawCenteredText(topBounds, mapTileLabel(areaMap[i].top), 8, BLACK);
+                DrawMapTile(assets.mapTiles, assets.grayscaleMapTiles,
+                            completed && !topCurrentLocation
+                                ? assets.grayscaleIcons : assets.icons,
+                            squareTileSource, topIconSource, topBounds, completed,
+                            topSelectable, NULL);
 
-                DrawRectangleRec(bottomBounds, WHITE);
-                DrawRectangleLinesEx(bottomBounds, 2.0f, bottomSelectable ? GOLD : DARKGRAY);
-                DrawCenteredText(bottomBounds, mapTileLabel(areaMap[i].bottom), 8, BLACK);
+                DrawMapTile(assets.mapTiles, assets.grayscaleMapTiles,
+                            completed && !bottomCurrentLocation
+                                ? assets.grayscaleIcons : assets.icons,
+                            squareTileSource, bottomIconSource, bottomBounds,
+                            completed, bottomSelectable, NULL);
 
                 if (topSelectable && IsMouseButtonReleased(MOUSE_BUTTON_LEFT) &&
                     CheckCollisionPointRec(mousePosition, topBounds)) {
                     mapLane = 0;
+                    currentMapLane = 0;
                     selectedMapTile = areaMap[i].top;
                     currentScreen = mapTileScreen(selectedMapTile);
+                    if (currentScreen == SCREEN_BATTLE) {
+                        currentEnemyIndex = rand() % 5;
+                        strcpy(enemy.name, enemyNames[currentEnemyIndex]);
+                        enemy.max_hp = enemyMaxHealth[currentEnemyIndex];
+                        enemy.current_hp = enemy.max_hp;
+                        enemy.shield = 0;
+                        enemy.bleed = 0;
+                        mc.player.shield = 0;
+                    }
                 } else if (bottomSelectable && IsMouseButtonReleased(MOUSE_BUTTON_LEFT) &&
                            CheckCollisionPointRec(mousePosition, bottomBounds)) {
                     mapLane = 1;
+                    currentMapLane = 1;
                     selectedMapTile = areaMap[i].bottom;
                     currentScreen = mapTileScreen(selectedMapTile);
+                    if (currentScreen == SCREEN_BATTLE) {
+                        currentEnemyIndex = rand() % 5;
+                        strcpy(enemy.name, enemyNames[currentEnemyIndex]);
+                        enemy.max_hp = enemyMaxHealth[currentEnemyIndex];
+                        enemy.current_hp = enemy.max_hp;
+                        enemy.shield = 0;
+                        enemy.bleed = 0;
+                        mc.player.shield = 0;
+                    }
                 }
             } else {
                 Rectangle panelBounds = {(float)panelX, (float)panelY,
                                          (float)panelWidth, (float)panelHeight};
                 const bool selectable = i == mapProgression;
+                const bool currentLocation = i == mapProgression - 1;
+                const bool completed = i < mapProgression;
+                const Rectangle iconSource = currentLocation
+                                          ? currentLocationIconSource
+                                          : MapTileIconSource(areaMap[i].top);
 
-                DrawRectangleRec(panelBounds, WHITE);
-                DrawRectangleLinesEx(panelBounds, 2.0f, selectable ? GOLD : DARKGRAY);
-                DrawCenteredText(panelBounds, mapTileLabel(areaMap[i].top), 9, BLACK);
+                DrawMapTile(assets.mapTiles, assets.grayscaleMapTiles,
+                     completed && !currentLocation
+                         ? assets.grayscaleIcons : assets.icons,
+                     panelTileSource, iconSource, panelBounds, completed, selectable,
+                     areaMap[i].top == MAP_TILE_START ? "START" : NULL);
 
                 if (selectable && IsMouseButtonReleased(MOUSE_BUTTON_LEFT) &&
                     CheckCollisionPointRec(mousePosition, panelBounds)) {
+                    currentMapLane = -1;
                     selectedMapTile = areaMap[i].top;
                     currentScreen = mapTileScreen(selectedMapTile);
+                    if (currentScreen == SCREEN_BATTLE) {
+                        currentEnemyIndex = rand() % 5;
+                        strcpy(enemy.name, enemyNames[currentEnemyIndex]);
+                        enemy.max_hp = enemyMaxHealth[currentEnemyIndex];
+                        enemy.current_hp = enemy.max_hp;
+                        enemy.shield = 0;
+                        enemy.bleed = 0;
+                        mc.player.shield = 0;
+                    }
                 }
             }
         }
@@ -174,12 +261,180 @@ int main(void)
                              "AREA COMPLETE", 28, GREEN);
         }
 
+        DrawSoulPointCounter(assets.spIcon, mc.sp,
+                             (Rectangle){(float)posX, (float)posY,
+                                         (float)rectWidth, (float)rectHeight});
         EndDrawing();
     }
 
-    else if (currentScreen == SCREEN_GAMEPLAY || currentScreen == SCREEN_BATTLE ||
-             currentScreen == SCREEN_SHOP || currentScreen == SCREEN_CAMP ||
-             currentScreen == SCREEN_EVENT) {
+    else if (currentScreen == SCREEN_BATTLE) {
+        BeginDrawing();
+        ClearBackground(BLANK);
+
+        DrawRectangle(posX, posY, rectWidth, rectHeight, DARKBLUE);
+        DrawTextureEx(assets.forestBackground, forestBackgroundPosition, 0.0f, 1.0f, WHITE);
+        DrawTextureEx(assets.forestFloor, forestFloorPosition, 0.0f, 1.0f, WHITE);
+        DrawTexturePro(assets.hero, heroSource, heroBounds, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+
+        if (currentEnemyIndex >= 0) {
+            const Rectangle enemySource = enemySpriteSources[currentEnemyIndex];
+            float enemyScale = 270.0f / enemySource.height;
+            if (currentEnemyIndex == 0) {
+                enemyScale /= 3.0f;
+            } else if (currentEnemyIndex == 2) {
+                enemyScale /= 1.3f;
+            } else {
+                enemyScale /= 1.5f;
+            }
+            const float enemyWidth = enemySource.width * enemyScale;
+            const float enemyHeight = enemySource.height * enemyScale;
+            const float floorY = forestFloorPosition.y + forestFloorVisibleTop;
+            const Rectangle enemyBounds = {
+                screenWidth - enemyWidth - 70.0f,
+                floorY - enemyHeight,
+                enemyWidth,
+                enemyHeight
+            };
+            DrawTexturePro(assets.enemySprites[currentEnemyIndex], enemySource, enemyBounds,
+                           (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+            const Rectangle enemyHealthBar = {
+                screenWidth - 400.0f, 24.0f, 360.0f, 32.0f
+            };
+            DrawHealthBar(enemyHealthBar, enemy.name, enemy.current_hp,
+                          enemy.max_hp, enemy.shield, RED);
+            DrawBleedIndicator(enemyHealthBar, enemy.bleed);
+        }
+
+        const Rectangle playerHealthBar = {32.0f, 24.0f, 360.0f, 32.0f};
+        DrawHealthBar(playerHealthBar, "Kurokami", mc.player.current_hp,
+                      mc.player.max_hp, mc.player.shield, GREEN);
+        DrawBleedIndicator(playerHealthBar, mc.player.bleed);
+
+        const int slotWidth = 92;
+        const int slotHeight = 120;
+        const int slotGap = 16;
+        const int slotsWidth = BOARD_SLOTS * slotWidth + (BOARD_SLOTS - 1) * slotGap;
+        const int slotStartX = posX + (rectWidth - slotsWidth) / 2;
+        const int slotY = posY - slotHeight / 2;
+        for (int i = 0; i < BOARD_SLOTS; i++) {
+            const Rectangle slotBounds = {
+                (float)(slotStartX + i * (slotWidth + slotGap)),
+                (float)slotY,
+                (float)slotWidth,
+                (float)slotHeight
+            };
+            if (battleSlotCards[i] >= 0) {
+                const Rectangle cardSource = {
+                    0.0f, 0.0f, (float)assets.battleCardBackground.width,
+                    (float)assets.battleCardBackground.height
+                };
+                DrawTexturePro(assets.battleCardBackground, cardSource, slotBounds,
+                               (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+                DrawCenteredText(slotBounds, battleCardNames[battleSlotCards[i]], 11, WHITE);
+            } else {
+                DrawRectangleRec(slotBounds, Fade(DARKBLUE, 0.35f));
+                DrawRectangleLinesEx(slotBounds, 2.0f, LIGHTGRAY);
+            }
+        }
+
+        const int choiceCardHeight = 128;
+        const int choiceCardGap = 12;
+        const float choiceCardWidth = choiceCardHeight *
+                                      (float)assets.battleCardBackground.width /
+                                      (float)assets.battleCardBackground.height;
+        const float choiceCardsWidth = 4 * choiceCardWidth + 3 * choiceCardGap;
+        const float choiceCardsStartX = (screenWidth - choiceCardsWidth) / 2.0f;
+        const float choiceCardsY = screenHeight - choiceCardHeight - 16.0f;
+        const Rectangle cardSource = {
+            0.0f, 0.0f, (float)assets.battleCardBackground.width,
+            (float)assets.battleCardBackground.height
+        };
+        const Vector2 mousePosition = GetMousePosition();
+        for (int cardIndex = 0; cardIndex < 4; cardIndex++) {
+            const Rectangle cardBounds = {
+                choiceCardsStartX + cardIndex * (choiceCardWidth + choiceCardGap),
+                choiceCardsY,
+                choiceCardWidth,
+                (float)choiceCardHeight
+            };
+            const bool hovered = CheckCollisionPointRec(mousePosition, cardBounds);
+            DrawTexturePro(assets.battleCardBackground, cardSource, cardBounds,
+                           (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+            DrawCenteredText(cardBounds, battleCardNames[cardIndex], 11, WHITE);
+            if (hovered) {
+                DrawRectangleLinesEx(cardBounds, 2.0f, GOLD);
+            }
+
+            if (hovered && IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+                for (int slot = 0; slot < BOARD_SLOTS; slot++) {
+                    if (battleSlotCards[slot] == BATTLE_CARD_EMPTY) {
+                        battleSlotCards[slot] = battleCardTypes[cardIndex];
+                        break;
+                    }
+                }
+            }
+        }
+
+        const int arrowButtonSize = 64;
+        const Rectangle arrowButtonBounds = {
+            (float)(slotStartX + slotsWidth + 18),
+            (float)(slotY + (slotHeight - arrowButtonSize) / 2),
+            (float)arrowButtonSize,
+            (float)arrowButtonSize
+        };
+        const bool arrowHovered = CheckCollisionPointRec(mousePosition, arrowButtonBounds);
+        DrawRectangleRec(arrowButtonBounds, arrowHovered ? GRAY : DARKGRAY);
+        DrawRectangleLinesEx(arrowButtonBounds, 2.0f, WHITE);
+        const float arrowScale = 48.0f /
+                                 (float)(assets.battleArrowIcon.width >
+                                                 assets.battleArrowIcon.height
+                                             ? assets.battleArrowIcon.width
+                                             : assets.battleArrowIcon.height);
+        const float arrowWidth = assets.battleArrowIcon.width * arrowScale;
+        const float arrowHeight = assets.battleArrowIcon.height * arrowScale;
+        const Rectangle arrowSource = {
+            0.0f, 0.0f, (float)assets.battleArrowIcon.width,
+            (float)assets.battleArrowIcon.height
+        };
+        const Rectangle arrowBounds = {
+            arrowButtonBounds.x + (arrowButtonSize - arrowWidth) / 2.0f,
+            arrowButtonBounds.y + (arrowButtonSize - arrowHeight) / 2.0f,
+            arrowWidth,
+            arrowHeight
+        };
+        DrawTexturePro(assets.battleArrowIcon, arrowSource, arrowBounds,
+                       (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+        if (arrowHovered && IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+            resolveQuickBattleTurn(&mc, &enemy, battleSlotCards);
+            for (int slot = 0; slot < BOARD_SLOTS; slot++) {
+                battleSlotCards[slot] = BATTLE_CARD_EMPTY;
+            }
+            if (enemy.current_hp <= 0) {
+                completeCurrentTile(selectedMapTile, &mc, areaMap,
+                                    &mapProgression, &mapLane);
+                currentScreen = SCREEN_MAP;
+            }
+        }
+
+        Rectangle nextTileButton = {screenWidth - 242.0f, screenHeight - 76.0f,
+                                    210.0f, 56.0f};
+        if (DrawButton(nextTileButton, "Continue", 22, DARKGRAY, GRAY,
+                       LIGHTGRAY, WHITE)) {
+            for (int slot = 0; slot < BOARD_SLOTS; slot++) {
+                battleSlotCards[slot] = BATTLE_CARD_EMPTY;
+            }
+            completeCurrentTile(selectedMapTile, &mc, areaMap, &mapProgression, &mapLane);
+            currentScreen = SCREEN_MAP;
+        }
+
+        DrawSoulPointCounter(assets.spIcon, mc.sp,
+                             (Rectangle){(float)posX, (float)posY,
+                                         (float)rectWidth, (float)rectHeight});
+        EndDrawing();
+    }
+
+    else if (currentScreen == SCREEN_GAMEPLAY || currentScreen == SCREEN_SHOP ||
+             currentScreen == SCREEN_CAMP || currentScreen == SCREEN_EVENT) {
         BeginDrawing();
         ClearBackground(DARKBLUE);
 
@@ -189,20 +444,13 @@ int main(void)
         Rectangle continueButton = {screenWidth / 2.0f - 120.0f,
                                     screenHeight - 110.0f, 240.0f, 64.0f};
         if (DrawButton(continueButton, "Continue", 28, DARKGRAY, GRAY, LIGHTGRAY, WHITE)) {
-            const int previousProgression = mapProgression;
-            const int nextProgression = selectNextTile(areaMap, mapProgression, MAP_STEP_COUNT);
-            if (nextProgression >= 0) {
-                mapProgression = nextProgression;
-            }
-
-            if (!mapStepHasBranches(previousProgression) ||
-                !mapStepHasBranches(mapProgression)) {
-                mapLane = -1;
-            }
-
+            completeCurrentTile(selectedMapTile, &mc, areaMap, &mapProgression, &mapLane);
             currentScreen = SCREEN_MAP;
         }
 
+        DrawSoulPointCounter(assets.spIcon, mc.sp,
+                             (Rectangle){0.0f, 0.0f,
+                                         (float)screenWidth, (float)screenHeight});
         EndDrawing();
     }
     
@@ -210,64 +458,8 @@ int main(void)
     
     }
 
-    UnloadTexture(Hero);
-    UnloadTexture(forestBackground);
-    UnloadTexture(forestFloor);
-    UnloadTexture(logo);
-    UnloadTexture(DeckBG);
-    UnloadTexture(background);
+    UnloadGameAssets(&assets);
     CloseWindow();
 
     return 0;
-}
-
-static void DrawCenteredText(Rectangle bounds, const char *text, int fontSize, Color color)
-{
-    const int textWidth = MeasureText(text, fontSize);
-    const int textX = (int)(bounds.x + (bounds.width - textWidth) / 2);
-    const int textY = (int)(bounds.y + (bounds.height - fontSize) / 2);
-    DrawText(text, textX, textY, fontSize, color);
-}
-
-bool DrawClearButton(Rectangle bounds, const char *text, int fontSize, Color textColor, Color pressColor)
-{
-    const bool isHovered = CheckCollisionPointRec(GetMousePosition(), bounds);
-    int currentFontSize = fontSize;
-    Color currentTextColor = textColor;
-
-    if (isHovered) {
-        if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-            currentFontSize += 10;
-            currentTextColor = pressColor;
-        } else {
-            currentFontSize += 15;
-        }
-    }
-
-    const int textWidth = MeasureText(text, currentFontSize);
-    const int textX = (int)(bounds.x + (bounds.width - textWidth) / 2);
-    const int textY = (int)(bounds.y + (bounds.height - currentFontSize) / 2);
-    DrawText(text, textX, textY, currentFontSize, currentTextColor);
-
-    return isHovered && IsMouseButtonReleased(MOUSE_BUTTON_LEFT);
-}
-
-bool DrawButton(Rectangle bounds, const char *text, int fontSize, Color baseColor, Color hoverColor, Color pressColor, Color textColor)
-{
-    const bool isHovered = CheckCollisionPointRec(GetMousePosition(), bounds);
-    Color currentColor = baseColor;
-
-    if (isHovered) {
-        currentColor = IsMouseButtonDown(MOUSE_BUTTON_LEFT) ? pressColor : hoverColor;
-    }
-
-    DrawRectangleRec(bounds, currentColor);
-    DrawRectangleLinesEx(bounds, 2.0f, WHITE);
-
-    const int textWidth = MeasureText(text, fontSize);
-    const int textX = (int)(bounds.x + (bounds.width - textWidth) / 2);
-    const int textY = (int)(bounds.y + (bounds.height - fontSize) / 2);
-    DrawText(text, textX, textY, fontSize, textColor);
-
-    return isHovered && IsMouseButtonReleased(MOUSE_BUTTON_LEFT);
 }

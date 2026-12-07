@@ -8,6 +8,8 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
+  "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/UI.c" "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/UI.c.obj" "gcc" "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/UI.c.obj.d"
+  "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/assets.c" "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/assets.c.obj" "gcc" "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/assets.c.obj.d"
   "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/combat.c" "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/combat.c.obj" "gcc" "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/combat.c.obj.d"
   "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/database.c" "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/database.c.obj" "gcc" "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/database.c.obj.d"
   "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/deck.c" "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/deck.c.obj" "gcc" "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/deck.c.obj.d"

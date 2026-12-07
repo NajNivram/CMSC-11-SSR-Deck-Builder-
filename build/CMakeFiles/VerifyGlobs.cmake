@@ -4,6 +4,8 @@
 # HEADER_FILES at CMakeLists.txt:99 (file)
 file(GLOB_RECURSE NEW_GLOB LIST_DIRECTORIES false "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/*.h")
 set(OLD_GLOB
+  "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/UI.h"
+  "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/assets.h"
   "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/combat.h"
   "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/database.h"
   "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/deck.h"
@@ -61,6 +63,8 @@ endif()
 # SOURCE_FILES at CMakeLists.txt:94 (file)
 file(GLOB_RECURSE NEW_GLOB LIST_DIRECTORIES false "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/*.c")
 set(OLD_GLOB
+  "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/UI.c"
+  "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/assets.c"
   "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/combat.c"
   "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/database.c"
   "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/deck.c"

@@ -41,22 +41,66 @@ static void apply_damage_to_fighter(Fighter *target, int damage_amount) {
     }
 }
 
+static void apply_bleed_at_end_of_turn(Fighter *fighter) {
+    if (fighter->bleed <= 0 || fighter->current_hp <= 0) return;
+
+    apply_damage_to_fighter(fighter, fighter->bleed);
+    fighter->bleed--;
+}
+
+void resolveQuickBattleTurn(MC *mc, Fighter *enemy,
+                            const BattleCardType slots[BOARD_SLOTS]) {
+    for (int i = 0; i < BOARD_SLOTS; i++) {
+        switch (slots[i]) {
+            case BATTLE_CARD_FORWARD_SLASH:
+                if (enemy->current_hp > 0) {
+                    apply_damage_to_fighter(enemy, 2);
+                }
+                break;
+            case BATTLE_CARD_DEEP_CUT:
+                if (enemy->current_hp > 0) {
+                    enemy->bleed += 2;
+                }
+                break;
+            case BATTLE_CARD_HEAL:
+                mc->player.current_hp += 4;
+                if (mc->player.current_hp > mc->player.max_hp) {
+                    mc->player.current_hp = mc->player.max_hp;
+                }
+                break;
+            case BATTLE_CARD_BLOCK:
+                mc->player.shield += 4;
+                break;
+            case BATTLE_CARD_EMPTY:
+                break;
+        }
+    }
+
+    apply_bleed_at_end_of_turn(&mc->player);
+    apply_bleed_at_end_of_turn(enemy);
+}
+
 // this monstrous looking function initializes the battle state,
 //setting up both the player and enemy fighters,
 // clearing board slots, copying the master deck into the draw pile,
 //shuffling it, and drawing the initial hand of cards.
-void initializeBattle(Battle *battle, int startingHP, const Deck *masterDeck, Fighter enemyData) {
-    // Initialize Player Stats
-    strcpy(battle->player.name, "KuroKami Mikami");
-    battle->player.max_hp = 100;
-    battle->player.current_hp = startingHP;
-    battle->player.shield = 0;
-    battle->player.active_buff = (StatusEffect){STATUS_NONE, 0, 0};
-    battle->player.active_debuff = (StatusEffect){STATUS_NONE, 0, 0};
+void initializeBattle(Battle *battle, MC *mc, const Deck *masterDeck, Fighter enemyData) {
+    battle->mc = mc;
+    if (mc->player.name[0] == '\0') {
+        strcpy(mc->player.name, "KuroKami Mikami");
+    }
+    if (mc->player.max_hp <= 0) {
+        mc->player.max_hp = 100;
+    }
+    mc->player.shield = 0;
+    mc->player.bleed = 0;
+    mc->player.active_buff = (StatusEffect){STATUS_NONE, 0, 0};
+    mc->player.active_debuff = (StatusEffect){STATUS_NONE, 0, 0};
 
     // intializes enemy stats from the provided enemyData struct
     battle->enemy = enemyData;
     battle->enemy.shield = 0;
+    battle->enemy.bleed = 0;
     battle->enemy.active_buff = (StatusEffect){STATUS_NONE, 0, 0};
     battle->enemy.active_debuff = (StatusEffect){STATUS_NONE, 0, 0};
 
@@ -240,18 +284,18 @@ void resolveCombatTurn(Battle *battle) {
                     apply_status_to_fighter(&battle->enemy, STATUS_DEBUFF, 3, 3); // Apply poison/burning stack
                 }
             } else if (p_card->type == CARD_SHIELD) {
-                battle->player.shield += p_card->power;
+                battle->mc->player.shield += p_card->power;
                 
                 // Card Conditional: Ultimate Regeneration
                 if (strcmp(p_card->name, "Ultimate Regeneration") == 0) {
-                    apply_status_to_fighter(&battle->player, STATUS_BUFF, 3, 3); // Regeneration buff
+                    apply_status_to_fighter(&battle->mc->player, STATUS_BUFF, 3, 3); // Regeneration buff
                 }
             } else if (p_card->type == CARD_EFFECT) {
                 // handles self-heal vs magic/utility effects
                 if (strstr(p_card->name, "Heal") != NULL || strstr(p_card->name, "Superguard") != NULL) {
-                    battle->player.current_hp += p_card->power;
-                    if (battle->player.current_hp > battle->player.max_hp) {
-                        battle->player.current_hp = battle->player.max_hp;
+                    battle->mc->player.current_hp += p_card->power;
+                    if (battle->mc->player.current_hp > battle->mc->player.max_hp) {
+                        battle->mc->player.current_hp = battle->mc->player.max_hp;
                     }
                 } else if (strcmp(p_card->name, "Hollowed Embers") == 0) {
                     apply_damage_to_fighter(&battle->enemy, p_card->power);
@@ -270,7 +314,7 @@ void resolveCombatTurn(Battle *battle) {
         Card *e_card = &battle->enemy_slots[i];
         if (e_card->is_active) {
             if (e_card->type == CARD_ATTACK) {
-                apply_damage_to_fighter(&battle->player, e_card->power);
+                apply_damage_to_fighter(&battle->mc->player, e_card->power);
             } else if (e_card->type == CARD_SHIELD) {
                 battle->enemy.shield += e_card->power;
             } else if (e_card->type == CARD_EFFECT) {
@@ -354,7 +398,7 @@ static void apply_status_to_fighter(Fighter *target, StatusID id, int duration, 
 
 // Evaluates active buff and debuff slots for both player and enemy and decrements duration counters
 void applyStatusEffects(Battle *battle) {
-    process_fighter_statuses(&battle->player);
+    process_fighter_statuses(&battle->mc->player);
     process_fighter_statuses(&battle->enemy);
 }
 
@@ -395,7 +439,7 @@ int checkBattleEnd(const Battle *battle) {
     if (battle->enemy.current_hp <= 0) {
         return 1; // player victory
     }
-    if (battle->player.current_hp <= 0) {
+    if (battle->mc->player.current_hp <= 0) {
         return 2; // player defeat
     }
     return 0;     // ongoing

@@ -32,6 +32,14 @@ typedef enum {
     CARD_EFFECT
 } CardType;
 
+typedef enum {
+    BATTLE_CARD_EMPTY = -1,
+    BATTLE_CARD_FORWARD_SLASH,
+    BATTLE_CARD_DEEP_CUT,
+    BATTLE_CARD_HEAL,
+    BATTLE_CARD_BLOCK
+} BattleCardType;
+
 // status effect categories
 typedef enum {
     STATUS_NONE = 0,
@@ -64,6 +72,7 @@ typedef struct {
     int max_hp;
     int current_hp;
     int shield;
+    int bleed;
     StatusEffect active_buff;
     StatusEffect active_debuff;
 } Fighter;
@@ -71,6 +80,7 @@ typedef struct {
 // this struct is for the main character (MC) and holds the player fighter
 typedef struct {
     Fighter player;
+    int sp;
 } MC;
 
 // this struct represents card collections
@@ -81,7 +91,7 @@ typedef struct {
 
 // this struct represents the state of a battle, including player and enemy fighters, card slots, draw and discard piles, hand, round number, and next round draw count
 typedef struct {
-    Fighter player;
+    MC *mc;
     Fighter enemy;
     Card player_slots[BOARD_SLOTS];
     Card enemy_slots[BOARD_SLOTS];

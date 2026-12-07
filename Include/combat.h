@@ -4,7 +4,7 @@
 #include "structs.h"
 
 /* resets battle state, clears buffs/debuffs, and loads enemy */
-void initializeBattle(Battle *battle, int startingHP, const Deck *masterDeck, Fighter enemyData);
+void initializeBattle(Battle *battle, MC *mc, const Deck *masterDeck, Fighter enemyData);
 
 /* deals cards from draw pile to hand up to MAX_HAND (10) */
 void drawCards(Battle *battle, int count);
@@ -23,6 +23,10 @@ void generateEnemyMove(Battle *battle);
 
 /* resolves slot clashes left-to-right */
 void resolveCombatTurn(Battle *battle);
+
+/* resolves the four simple battle cards in slot order and ticks bleed */
+void resolveQuickBattleTurn(MC *mc, Fighter *enemy,
+                            const BattleCardType slots[BOARD_SLOTS]);
 
 /* evaluates active buff and debuff slots and decrements duration counters */
 void applyStatusEffects(Battle *battle);
