@@ -41,12 +41,9 @@ static void apply_damage_to_fighter(Fighter *target, int damage_amount) {
     }
 }
 
-static void apply_bleed_at_end_of_turn(Fighter *fighter) {
-    if (fighter->bleed <= 0 || fighter->current_hp <= 0) return;
-
-    apply_damage_to_fighter(fighter, fighter->bleed);
-    fighter->bleed--;
-}
+static void process_fighter_statuses(Fighter *fighter);
+static void apply_buff_to_fighter(Fighter *target, BuffID id, int duration, int value);
+static void apply_debuff_to_fighter(Fighter *target, DebuffID id, int duration, int value);
 
 void resolveQuickBattleTurn(MC *mc, Fighter *enemy,
                             const BattleCardType slots[BOARD_SLOTS]) {
@@ -54,12 +51,12 @@ void resolveQuickBattleTurn(MC *mc, Fighter *enemy,
         switch (slots[i]) {
             case BATTLE_CARD_FORWARD_SLASH:
                 if (enemy->current_hp > 0) {
-                    apply_damage_to_fighter(enemy, 2);
+                    apply_damage_to_fighter(enemy, 3);
                 }
                 break;
             case BATTLE_CARD_DEEP_CUT:
                 if (enemy->current_hp > 0) {
-                    enemy->bleed += 2;
+                    apply_debuff_to_fighter(enemy, DEBUFF_BLEEDING, 2, 2);
                 }
                 break;
             case BATTLE_CARD_HEAL:
@@ -76,8 +73,8 @@ void resolveQuickBattleTurn(MC *mc, Fighter *enemy,
         }
     }
 
-    apply_bleed_at_end_of_turn(&mc->player);
-    apply_bleed_at_end_of_turn(enemy);
+    process_fighter_statuses(&mc->player);
+    process_fighter_statuses(enemy);
 }
 
 // this monstrous looking function initializes the battle state,
@@ -93,16 +90,14 @@ void initializeBattle(Battle *battle, MC *mc, const Deck *masterDeck, Fighter en
         mc->player.max_hp = 100;
     }
     mc->player.shield = 0;
-    mc->player.bleed = 0;
-    mc->player.active_buff = (StatusEffect){STATUS_NONE, 0, 0};
-    mc->player.active_debuff = (StatusEffect){STATUS_NONE, 0, 0};
+    mc->player.active_buff = (BuffEffect){STATUS_NONE, BUFF_NONE, 0, 0};
+    mc->player.active_debuff = (DebuffEffect){STATUS_NONE, DEBUFF_NONE, 0, 0};
 
     // intializes enemy stats from the provided enemyData struct
     battle->enemy = enemyData;
     battle->enemy.shield = 0;
-    battle->enemy.bleed = 0;
-    battle->enemy.active_buff = (StatusEffect){STATUS_NONE, 0, 0};
-    battle->enemy.active_debuff = (StatusEffect){STATUS_NONE, 0, 0};
+    battle->enemy.active_buff = (BuffEffect){STATUS_NONE, BUFF_NONE, 0, 0};
+    battle->enemy.active_debuff = (DebuffEffect){STATUS_NONE, DEBUFF_NONE, 0, 0};
 
     // clears all board slots for both player and enemy to ensure a fresh start
     for (int i = 0; i < BOARD_SLOTS; i++) {
@@ -260,8 +255,6 @@ void generateEnemyMove(Battle *battle) {
 // but now it also checks for active buffs/debuffs and applies their effects at the start of each round.
 // so that if a player has a regeneration buff or is poisoned, those effects will be processed before the next round of combat begins.
 // man fuck this shi
-static void apply_status_to_fighter(Fighter *target, StatusID id, int duration, int value);
-
 // this function's purpose is to resolve the combat turn by
 // processing each player's and enemy's card in their respective board slots.
 void resolveCombatTurn(Battle *battle) {
@@ -281,14 +274,14 @@ void resolveCombatTurn(Battle *battle) {
                 if (strcmp(p_card->name, "Deep-Cut") == 0 && shield_broken) {
                     apply_damage_to_fighter(&battle->enemy, 14); // Bonus damage on shield break
                 } else if (strcmp(p_card->name, "Tipped Slash") == 0) {
-                    apply_status_to_fighter(&battle->enemy, STATUS_DEBUFF, 3, 3); // Apply poison/burning stack
+                    apply_debuff_to_fighter(&battle->enemy, DEBUFF_POISON, 3, 3);
                 }
             } else if (p_card->type == CARD_SHIELD) {
                 battle->mc->player.shield += p_card->power;
                 
                 // Card Conditional: Ultimate Regeneration
                 if (strcmp(p_card->name, "Ultimate Regeneration") == 0) {
-                    apply_status_to_fighter(&battle->mc->player, STATUS_BUFF, 3, 3); // Regeneration buff
+                    apply_buff_to_fighter(&battle->mc->player, BUFF_REGENERATION, 3, 3);
                 }
             } else if (p_card->type == CARD_EFFECT) {
                 // handles self-heal vs magic/utility effects
@@ -299,7 +292,7 @@ void resolveCombatTurn(Battle *battle) {
                     }
                 } else if (strcmp(p_card->name, "Hollowed Embers") == 0) {
                     apply_damage_to_fighter(&battle->enemy, p_card->power);
-                    apply_status_to_fighter(&battle->enemy, STATUS_DEBUFF, 3, 3); // Burning debuff
+                    apply_debuff_to_fighter(&battle->enemy, DEBUFF_BURNING, 3, 3);
                 } else {
                     apply_damage_to_fighter(&battle->enemy, p_card->power);
                 }
@@ -333,8 +326,8 @@ void resolveCombatTurn(Battle *battle) {
 //added 11/22/26: this function processes the active buffs and debuffs for a given fighter,
 //applying their effects and decrementing their durations. in simple terms, it handles the ongoing effects of status conditions like regeneration or poison.
 static void process_fighter_statuses(Fighter *fighter) {
-    // processes Active Buffs (e.g., Regeneration)
-    if (fighter->active_buff.id != STATUS_NONE && fighter->active_buff.duration > 0) {
+    if (fighter->active_buff.status == STATUS_BUFF &&
+        fighter->active_buff.id != BUFF_NONE && fighter->active_buff.duration > 0) {
         if (fighter->active_buff.value > 0) {
             fighter->current_hp += fighter->active_buff.value;
             if (fighter->current_hp > fighter->max_hp) {
@@ -343,56 +336,55 @@ static void process_fighter_statuses(Fighter *fighter) {
         }
         fighter->active_buff.duration--;
         if (fighter->active_buff.duration <= 0) {
-            fighter->active_buff.id = STATUS_NONE;
+            fighter->active_buff.status = STATUS_NONE;
+            fighter->active_buff.id = BUFF_NONE;
             fighter->active_buff.duration = 0;
             fighter->active_buff.value = 0;
         }
     }
 
-    // processes Active Debuffs (e.g., Burning, Poisoned, Bleeding)
-    if (fighter->active_debuff.id != STATUS_NONE && fighter->active_debuff.duration > 0) {
+    if (fighter->active_debuff.status == STATUS_DEBUFF &&
+        fighter->active_debuff.id != DEBUFF_NONE &&
+        fighter->active_debuff.duration > 0 &&
+        (fighter->active_debuff.id != DEBUFF_BLEEDING || fighter->current_hp > 0)) {
         if (fighter->active_debuff.value > 0) {
-            fighter->current_hp -= fighter->active_debuff.value;
-            if (fighter->current_hp < 0) {
-                fighter->current_hp = 0;
+            if (fighter->active_debuff.id == DEBUFF_BLEEDING) {
+                apply_damage_to_fighter(fighter, fighter->active_debuff.value);
+                fighter->active_debuff.value--;
+            } else {
+                fighter->current_hp -= fighter->active_debuff.value;
+                if (fighter->current_hp < 0) {
+                    fighter->current_hp = 0;
+                }
             }
         }
         fighter->active_debuff.duration--;
         if (fighter->active_debuff.duration <= 0) {
-            fighter->active_debuff.id = STATUS_NONE;
+            fighter->active_debuff.status = STATUS_NONE;
+            fighter->active_debuff.id = DEBUFF_NONE;
             fighter->active_debuff.duration = 0;
             fighter->active_debuff.value = 0;
         }
     }
 }
 
-// added this 11/23/26: applies a buff or debuff to a fighter following Cyan's non-stacking rules:
-// - Same ID: Extends the duration.
-// - Different ID / New: Overwrites the current status.
-// basically this function manages the application of status effects to a fighter,
-// ensuring that buffs and debuffs are handled according to the game's rules regarding stacking and overwriting.
-static void apply_status_to_fighter(Fighter *target, StatusID id, int duration, int value) {
-    // determines if the status being applied is a buff or debuff based on the provided StatusID.
-    bool is_buff = (id == STATUS_BUFF); 
-
-    // then it selects the appropriate status slot (active_buff or active_debuff) based on whether it's a buff or debuff.
-    StatusEffect *target_slot = is_buff ? &target->active_buff : &target->active_debuff;
-
-    // up next it then checks the current status in the target slot and applies the new status effect according to the rules:
-    if (target_slot->id == STATUS_NONE) {
-        // if no status is currently active, it simply applies the new status effect.
-        target_slot->id = id;
-        target_slot->duration = duration;
-        target_slot->value = value;
-    } else if (target_slot->id == id) {
-        // if else the same status type is already active, it extends the duration and adds to the value.
-        target_slot->duration += duration;
-        target_slot->value += value;
+static void apply_buff_to_fighter(Fighter *target, BuffID id, int duration, int value) {
+    BuffEffect *slot = &target->active_buff;
+    if (slot->status == STATUS_BUFF && slot->id == id) {
+        slot->duration += duration;
+        slot->value += value;
     } else {
-        // however, if a different status type is active, it overwrites the current status with the new one.
-        target_slot->id = id;
-        target_slot->duration = duration;
-        target_slot->value = value;
+        *slot = (BuffEffect){STATUS_BUFF, id, duration, value};
+    }
+}
+
+static void apply_debuff_to_fighter(Fighter *target, DebuffID id, int duration, int value) {
+    DebuffEffect *slot = &target->active_debuff;
+    if (slot->status == STATUS_DEBUFF && slot->id == id) {
+        slot->duration += duration;
+        slot->value += value;
+    } else {
+        *slot = (DebuffEffect){STATUS_DEBUFF, id, duration, value};
     }
 }
 

@@ -113,18 +113,68 @@ void DrawHealthBar(Rectangle bounds, const char *label, int currentHealth,
     DrawCenteredText(bounds, healthText, 18, WHITE);
 }
 
-void DrawBleedIndicator(Rectangle healthBarBounds, int bleedStacks)
+static const char *buff_name(BuffID id)
 {
-    if (bleedStacks <= 0) return;
+    switch (id) {
+        case BUFF_REGENERATION: return "REGEN";
+        case BUFF_NONE: return "-";
+    }
+    return "-";
+}
 
-    const int centerX = (int)(healthBarBounds.x + healthBarBounds.width / 2.0f);
-    const int centerY = (int)(healthBarBounds.y + healthBarBounds.height + 16.0f);
-    const Rectangle countBounds = {
-        (float)(centerX - 13), (float)(centerY - 12), 26.0f, 24.0f
-    };
-    DrawCircle(centerX, centerY, 14.0f, RED);
-    DrawCircleLines(centerX, centerY, 14.0f, WHITE);
-    DrawCenteredText(countBounds, TextFormat("%d", bleedStacks), 16, WHITE);
+static void draw_status_slot(Rectangle bounds, const char *statusName, int duration,
+                             bool active)
+{
+    DrawRectangleRec(bounds, Fade(DARKGRAY, 0.85f));
+    DrawRectangleLinesEx(bounds, 2.0f, LIGHTGRAY);
+    DrawCenteredText((Rectangle){bounds.x + 1.0f, bounds.y + 14.0f,
+                                 bounds.width - 2.0f, 16.0f},
+                     statusName, 10, WHITE);
+    if (active) {
+        DrawCenteredText((Rectangle){bounds.x, bounds.y + 31.0f,
+                                     bounds.width, 13.0f},
+                         TextFormat("%d", duration), 10, WHITE);
+    }
+}
+
+static void draw_debuff_slot(Rectangle bounds, int duration, bool active)
+{
+    DrawRectangleRec(bounds, Fade(DARKGRAY, 0.85f));
+    DrawRectangleLinesEx(bounds, 2.0f, LIGHTGRAY);
+    if (active) {
+        const float circleSize = 32.0f;
+        const Rectangle circleBounds = {
+            bounds.x + (bounds.width - circleSize) / 2.0f,
+            bounds.y + (bounds.height - circleSize) / 2.0f,
+            circleSize,
+            circleSize
+        };
+        DrawCircle((int)(bounds.x + bounds.width / 2.0f),
+                   (int)(bounds.y + bounds.height / 2.0f), circleSize / 2.0f, RED);
+        DrawCenteredText(circleBounds, TextFormat("%d", duration), 14, WHITE);
+    } else {
+        DrawCenteredText(bounds, "-", 10, WHITE);
+    }
+}
+
+void DrawStatusIndicators(Rectangle healthBarBounds, const Fighter *fighter)
+{
+    const float slotSize = 48.0f;
+    const float gap = 6.0f;
+    const float startX = healthBarBounds.x + (healthBarBounds.width - 2.0f * slotSize - gap) / 2.0f;
+    const float y = healthBarBounds.y + healthBarBounds.height + 6.0f;
+    const bool hasBuff = fighter->active_buff.status == STATUS_BUFF &&
+                         fighter->active_buff.id != BUFF_NONE &&
+                         fighter->active_buff.duration > 0;
+    const bool hasDebuff = fighter->active_debuff.status == STATUS_DEBUFF &&
+                           fighter->active_debuff.id != DEBUFF_NONE &&
+                           fighter->active_debuff.duration > 0;
+
+    draw_status_slot((Rectangle){startX, y, slotSize, slotSize},
+                     buff_name(hasBuff ? fighter->active_buff.id : BUFF_NONE),
+                     fighter->active_buff.duration, hasBuff);
+    draw_debuff_slot((Rectangle){startX + slotSize + gap, y, slotSize, slotSize},
+                     fighter->active_debuff.duration, hasDebuff);
 }
 
 bool DrawButton(Rectangle bounds, const char *text, int fontSize, Color baseColor, Color hoverColor, Color pressColor, Color textColor)

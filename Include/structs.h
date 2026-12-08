@@ -40,19 +40,38 @@ typedef enum {
     BATTLE_CARD_BLOCK
 } BattleCardType;
 
-// status effect categories
+// available buff and debuff types
 typedef enum {
     STATUS_NONE = 0,
     STATUS_BUFF,
     STATUS_DEBUFF
 } StatusID;
 
-// represents an individual active status effect
+typedef enum {
+    BUFF_NONE = 0,
+    BUFF_REGENERATION
+} BuffID;
+
+typedef enum {
+    DEBUFF_NONE = 0,
+    DEBUFF_POISON,
+    DEBUFF_BURNING,
+    DEBUFF_BLEEDING
+} DebuffID;
+
 typedef struct {
-    StatusID id;
+    StatusID status;
+    BuffID id;
     int duration;
     int value;
-} StatusEffect;
+} BuffEffect;
+
+typedef struct {
+    StatusID status;
+    DebuffID id;
+    int duration;
+    int value;
+} DebuffEffect;
 
 // the struct for our CARDS this one holds the stats for
 // each unique card that we will be coming up with
@@ -72,9 +91,8 @@ typedef struct {
     int max_hp;
     int current_hp;
     int shield;
-    int bleed;
-    StatusEffect active_buff;
-    StatusEffect active_debuff;
+    BuffEffect active_buff;
+    DebuffEffect active_debuff;
 } Fighter;
 
 // this struct is for the main character (MC) and holds the player fighter

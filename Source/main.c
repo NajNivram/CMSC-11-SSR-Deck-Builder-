@@ -203,7 +203,8 @@ int main(void)
                         enemy.max_hp = enemyMaxHealth[currentEnemyIndex];
                         enemy.current_hp = enemy.max_hp;
                         enemy.shield = 0;
-                        enemy.bleed = 0;
+                        enemy.active_buff = (BuffEffect){STATUS_NONE, BUFF_NONE, 0, 0};
+                        enemy.active_debuff = (DebuffEffect){STATUS_NONE, DEBUFF_NONE, 0, 0};
                         mc.player.shield = 0;
                     }
                 } else if (bottomSelectable && IsMouseButtonReleased(MOUSE_BUTTON_LEFT) &&
@@ -218,7 +219,8 @@ int main(void)
                         enemy.max_hp = enemyMaxHealth[currentEnemyIndex];
                         enemy.current_hp = enemy.max_hp;
                         enemy.shield = 0;
-                        enemy.bleed = 0;
+                        enemy.active_buff = (BuffEffect){STATUS_NONE, BUFF_NONE, 0, 0};
+                        enemy.active_debuff = (DebuffEffect){STATUS_NONE, DEBUFF_NONE, 0, 0};
                         mc.player.shield = 0;
                     }
                 }
@@ -249,7 +251,8 @@ int main(void)
                         enemy.max_hp = enemyMaxHealth[currentEnemyIndex];
                         enemy.current_hp = enemy.max_hp;
                         enemy.shield = 0;
-                        enemy.bleed = 0;
+                        enemy.active_buff = (BuffEffect){STATUS_NONE, BUFF_NONE, 0, 0};
+                        enemy.active_debuff = (DebuffEffect){STATUS_NONE, DEBUFF_NONE, 0, 0};
                         mc.player.shield = 0;
                     }
                 }
@@ -302,13 +305,13 @@ int main(void)
             };
             DrawHealthBar(enemyHealthBar, enemy.name, enemy.current_hp,
                           enemy.max_hp, enemy.shield, RED);
-            DrawBleedIndicator(enemyHealthBar, enemy.bleed);
+            DrawStatusIndicators(enemyHealthBar, &enemy);
         }
 
         const Rectangle playerHealthBar = {32.0f, 24.0f, 360.0f, 32.0f};
         DrawHealthBar(playerHealthBar, "Kurokami", mc.player.current_hp,
                       mc.player.max_hp, mc.player.shield, GREEN);
-        DrawBleedIndicator(playerHealthBar, mc.player.bleed);
+        DrawStatusIndicators(playerHealthBar, &mc.player);
 
         const int slotWidth = 92;
         const int slotHeight = 120;

@@ -24,7 +24,7 @@ void generateEnemyMove(Battle *battle);
 /* resolves slot clashes left-to-right */
 void resolveCombatTurn(Battle *battle);
 
-/* resolves the four simple battle cards in slot order and ticks bleed */
+/* resolves the four simple battle cards in slot order and processes statuses */
 void resolveQuickBattleTurn(MC *mc, Fighter *enemy,
                             const BattleCardType slots[BOARD_SLOTS]);
 
