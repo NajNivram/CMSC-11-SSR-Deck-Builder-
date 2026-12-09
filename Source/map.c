@@ -137,11 +137,13 @@ void handleShop(Deck *masterDeck, MC *mc) {
     
     // figure out reroll cost based on Cyan's rules
     int rerollCost = (rerollCount < 3) ? 0 : 5; // costs 5 soul points after the first 3 free rolls
+    (void)rerollCost;
 
     // rolls 2 random cards from the database to stock the shop inventory
     Card shopStock[2];
     for (int i = 0; i < 2; i++) {
         int targetRarity = roll_card_rarity();
+        (void)targetRarity;
         
         // find a random card in database matching this rarity
         int foundCard = 0;
@@ -155,25 +157,67 @@ void handleShop(Deck *masterDeck, MC *mc) {
     // TODO in UI: Display shopStock[0] and shopStock[1], handle buying and rerolling here!
 }
 
+// permanently removes a card at cardIndex from masterDeck and shifts remaining cards left
+bool exileCardFromMasterDeck(Deck *masterDeck, int cardIndex) {
+    if (masterDeck == NULL || cardIndex < 0 || cardIndex >= masterDeck->count) {
+        return false;
+    }
+
+    for (int i = cardIndex; i < masterDeck->count - 1; i++) {
+        masterDeck->card[i] = masterDeck->card[i + 1];
+    }
+
+    masterDeck->count--;
+    if (masterDeck->count < MAX_DECK) {
+        masterDeck->card[masterDeck->count] = (Card){0};
+    }
+
+    return true;
+}
+
+// spends spCost soul points to restore up to healAmount HP without exceeding max_hp
+bool campHealWithSP(MC *mc, int spCost, int healAmount) {
+    if (mc == NULL || spCost < 0 || healAmount < 0 || mc->sp < spCost) {
+        return false;
+    }
+
+    mc->sp -= spCost;
+    mc->player.current_hp += healAmount;
+    if (mc->player.max_hp > 0 && mc->player.current_hp > mc->player.max_hp) {
+        mc->player.current_hp = mc->player.max_hp;
+    }
+
+    return true;
+}
+
+// returns true only when the player's master deck is within or under areaDeckLimit
+bool canLeaveCamp(const Deck *masterDeck, int areaDeckLimit) {
+    if (masterDeck == NULL) {
+        return false;
+    }
+
+    return masterDeck->count <= areaDeckLimit;
+}
+
 // handles camp choices: exile cards, heal, or leave (guarded strictly by the area deck limit)
 void handleCamp(Deck *masterDeck, MC *mc, int areaDeckLimit) {
+    (void)mc;
+
     int inCamp = 1;
 
     while (inCamp) {
         // player gets 3 options at camp: exile cards, heal, or leave
         
-        // option 1: exile cards (permanently remove card from masterDeck, gain soul points)
+        // option 1: exile cards (call exileCardFromMasterDeck(masterDeck, chosenIndex))
         
-        // option 2: heal (pay mc->sp to restore mc->player.current_hp up to max_hp)
+        // option 2: heal (call campHealWithSP(mc, spCost, healAmount))
         
         // option 3: leave (this has Jade's strict guardrail!)
         // you can ONLY leave if your deck count is under or equal to the area limit
-        if (masterDeck->count <= areaDeckLimit) {
+        if (canLeaveCamp(masterDeck, areaDeckLimit)) {
             inCamp = 0; // successfully exit camp loop
         } else {
             // block leaving until cards are pruned!
-            // printf("Deck size (%d) exceeds area limit (%d)! Exile cards before leaving.\n", 
-            //        masterDeck->count, areaDeckLimit);
             break; // breaking for safety in backend stub
         }
     }

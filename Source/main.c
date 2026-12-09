@@ -86,6 +86,13 @@ int main(void)
     mc.player.max_hp = 50;
     mc.player.current_hp = 40;
 
+    // camp screen state
+    const int CAMP_HEAL_SP_COST = 20;
+    const int CAMP_HEAL_MIN = 10;
+    const int CAMP_HEAL_MAX = 20;
+    const int CAMP_AREA_DECK_LIMIT = 20;
+    char campStatusMsg[128] = "Rest by the fire. Choose an action.";
+
     //buttons
     Rectangle PlayBtn = { 1000, 450, 200, 60 };
     Rectangle ExitBtn = { 1000, 550, 200, 60 };
@@ -278,7 +285,9 @@ int main(void)
                     currentMapLane = 0;
                     selectedMapTile = areaMap[i].top;
                     currentScreen = mapTileScreen(selectedMapTile);
-                    if (currentScreen == SCREEN_BATTLE) {
+                    if (currentScreen == SCREEN_CAMP) {
+                        TextCopy(campStatusMsg, "Rest by the fire. Choose an action.");
+                    } else if (currentScreen == SCREEN_BATTLE) {
                         currentEnemyIndex = rand() % 5;
                         strcpy(enemy.name, enemyNames[currentEnemyIndex]);
                         enemy.max_hp = enemyMaxHealth[currentEnemyIndex];
@@ -294,7 +303,9 @@ int main(void)
                     currentMapLane = 1;
                     selectedMapTile = areaMap[i].bottom;
                     currentScreen = mapTileScreen(selectedMapTile);
-                    if (currentScreen == SCREEN_BATTLE) {
+                    if (currentScreen == SCREEN_CAMP) {
+                        TextCopy(campStatusMsg, "Rest by the fire. Choose an action.");
+                    } else if (currentScreen == SCREEN_BATTLE) {
                         currentEnemyIndex = rand() % 5;
                         strcpy(enemy.name, enemyNames[currentEnemyIndex]);
                         enemy.max_hp = enemyMaxHealth[currentEnemyIndex];
@@ -326,7 +337,9 @@ int main(void)
                     currentMapLane = -1;
                     selectedMapTile = areaMap[i].top;
                     currentScreen = mapTileScreen(selectedMapTile);
-                    if (currentScreen == SCREEN_BATTLE) {
+                    if (currentScreen == SCREEN_CAMP) {
+                        TextCopy(campStatusMsg, "Rest by the fire. Choose an action.");
+                    } else if (currentScreen == SCREEN_BATTLE) {
                         currentEnemyIndex = rand() % 5;
                         strcpy(enemy.name, enemyNames[currentEnemyIndex]);
                         enemy.max_hp = enemyMaxHealth[currentEnemyIndex];
@@ -517,8 +530,75 @@ int main(void)
         EndDrawing();
     }
 
+    // added by marvinn 12/10/26 3:00amish?
+    // this is the camp screen where the player can heal or exile cards
+    // basically, the player can spend SP to heal or exile cards, and the screen will display the current HP and deck count
+    else if (currentScreen == SCREEN_CAMP) {
+        BeginDrawing();
+        ClearBackground(DARKBLUE);
+
+        DrawCenteredText((Rectangle){0.0f, 40.0f, (float)screenWidth, 50.0f},
+                         "CAMP", 38, WHITE);
+        DrawCenteredText((Rectangle){0.0f, 100.0f, (float)screenWidth, 34.0f},
+                         TextFormat("HP: %d/%d   |   Deck: %d/%d",
+                                    mc.player.current_hp, mc.player.max_hp,
+                                    playerMasterDeck.count, CAMP_AREA_DECK_LIMIT),
+                         22, LIGHTGRAY);
+        DrawCenteredText((Rectangle){0.0f, 145.0f, (float)screenWidth, 34.0f},
+                         campStatusMsg, 20, GOLD);
+
+        const float btnW = 340.0f;
+        const float btnH = 56.0f;
+        const float btnX = (screenWidth - btnW) * 0.5f;
+
+        Rectangle exileBtn = {btnX, 220.0f, btnW, btnH};
+        Rectangle healBtn  = {btnX, 295.0f, btnW, btnH};
+        Rectangle leaveBtn = {btnX, 370.0f, btnW, btnH};
+
+        // 1. Exile button (no-op placeholder as requested)
+        if (DrawButton(exileBtn, "Exile Card", 24, DARKGRAY, GRAY, LIGHTGRAY, WHITE)) {
+            // intentionally does nothing for now
+        }
+
+        // 2. Spend SP for random heal
+        if (DrawButton(healBtn,
+                       TextFormat("Heal (%d-%d HP, %d SP)", CAMP_HEAL_MIN, CAMP_HEAL_MAX, CAMP_HEAL_SP_COST),
+                       22, DARKGRAY, GRAY, LIGHTGRAY, WHITE)) {
+            if (mc.player.current_hp >= mc.player.max_hp) {
+                TextCopy(campStatusMsg, "HP is already full.");
+            } else if (mc.sp < CAMP_HEAL_SP_COST) {
+                TextCopy(campStatusMsg, "Not enough Soul Points.");
+            } else {
+                int rolledHeal = CAMP_HEAL_MIN + (rand() % (CAMP_HEAL_MAX - CAMP_HEAL_MIN + 1));
+                int prevHp = mc.player.current_hp;
+                if (campHealWithSP(&mc, CAMP_HEAL_SP_COST, rolledHeal)) {
+                    TextCopy(campStatusMsg, TextFormat("Healed +%d HP for %d SP.",
+                                                       mc.player.current_hp - prevHp,
+                                                       CAMP_HEAL_SP_COST));
+                }
+            }
+        }
+
+        // 3. Leave camp (only allowed within area deck limit)
+        if (DrawButton(leaveBtn, "Leave Camp", 24, DARKGRAY, GRAY, LIGHTGRAY, WHITE)) {
+            if (canLeaveCamp(&playerMasterDeck, CAMP_AREA_DECK_LIMIT)) {
+                TextCopy(campStatusMsg, "Rest by the fire. Choose an action.");
+                completeCurrentTile(MAP_TILE_CAMP, &mc, areaMap, &mapProgression, &mapLane);
+                currentScreen = SCREEN_MAP;
+            } else {
+                TextCopy(campStatusMsg, TextFormat("Deck (%d) exceeds limit (%d)!",
+                                                   playerMasterDeck.count, CAMP_AREA_DECK_LIMIT));
+            }
+        }
+
+        DrawSoulPointCounter(assets.spIcon, mc.sp,
+                             (Rectangle){0.0f, 0.0f,
+                                         (float)screenWidth, (float)screenHeight});
+        EndDrawing();
+    }
+
     else if (currentScreen == SCREEN_GAMEPLAY || currentScreen == SCREEN_SHOP ||
-             currentScreen == SCREEN_CAMP || currentScreen == SCREEN_EVENT) {
+             currentScreen == SCREEN_EVENT) {
         BeginDrawing();
         ClearBackground(DARKBLUE);
 
