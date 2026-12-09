@@ -11,6 +11,27 @@
 
 #define MAX_DATABASE_CARDS 500 // new safety limit for our card array CUZ CYAN HUMOROUSLY SAID 500
 
+// added by marvinn 12/09/26 20:00pm
+// this function switches the music track to the next one, stopping the current track if it's playing
+// what each line does:
+// 1. check if the active track is the same as the next track, if so, return (do nothing)
+// 2. if the active track is valid, stop it
+// 3. set the active track to the next track
+// 4. if the new active track is valid, play it
+static void switch_music_track(Music tracks[], int *activeTrack, int nextTrack)
+{
+    if (*activeTrack == nextTrack) return;
+
+    if (*activeTrack >= 0 && IsMusicValid(tracks[*activeTrack])) {
+        StopMusicStream(tracks[*activeTrack]);
+    }
+
+    *activeTrack = nextTrack;
+
+    if (*activeTrack >= 0 && IsMusicValid(tracks[*activeTrack])) {
+        PlayMusicStream(tracks[*activeTrack]);
+    }
+}
 
 // this is the main function that initializes the window and loads the card database
 int main(void)
@@ -19,6 +40,34 @@ int main(void)
     const int screenHeight = 720;
 
     InitWindow(screenWidth, screenHeight, "SSR++ Deckbuilder");
+
+    //added by marvinn 12/09/26 20:00pm
+    // Initialize the audio device
+    // wut each line does:
+    // 1. Initialize the audio device
+    // 2. Load the music tracks into an array of Music structs
+    // 3. Set the looping and volume for each track
+    // 4. Set the active track to the calm track for the main menu
+    InitAudioDevice();
+
+    Music tracks[3] = {
+        LoadMusicStream("Assets/Audio/Climbing Cadenza.ogg"),
+        LoadMusicStream("Assets/Audio/Moonlit Halls (Action).ogg"),
+        LoadMusicStream("Assets/Audio/Moonlit Halls (Calm).ogg")
+    };
+
+    for (int i = 0; i < 3; i++) {
+        if (IsMusicValid(tracks[i])) {
+            tracks[i].looping = true;
+            SetMusicVolume(tracks[i], 0.5f);
+        }
+    }
+
+    int activeTrack = 2; // plays moonlit halls (calm) on the main menu
+    if (IsMusicValid(tracks[activeTrack])) {
+        PlayMusicStream(tracks[activeTrack]);
+    }
+
     SetTargetFPS(60);
     srand((unsigned int)time(NULL));
 
@@ -108,6 +157,28 @@ int main(void)
     // this is the main game loop that continues until the window is closed
     while (!WindowShouldClose())
     {
+        //added by marvinn 12/09/26 20:00pm
+        // Update the music stream for the active track
+        // what each line does:
+        // 1. Check if the active track is valid and playing
+        // 2. Determine the desired track based on the current screen and selected map tile
+        // 3. Switch to the desired track if it's different from the active track
+        // 4. Update the music stream for the active track
+        if (activeTrack >= 0 && IsMusicValid(tracks[activeTrack])) {
+            int desiredTrack = 2; // Moonlit Halls (Calm) for Menu, Map, Shop, Camp, Event
+            if (currentScreen == SCREEN_BATTLE) {
+            if (selectedMapTile == MAP_TILE_BOSS) {
+                 desiredTrack = 0; // Climbing Cadenza for the final Boss tile
+             } else if (selectedMapTile != MAP_TILE_MINIBOSS) {
+                 desiredTrack = 1; // Moonlit Halls (Action) for normal enemy tiles
+                }
+    // MAP_TILE_MINIBOSS stays on desiredTrack = 2 (left alone for now)
+}
+
+switch_music_track(tracks, &activeTrack, desiredTrack);
+            UpdateMusicStream(tracks[activeTrack]);
+        }
+
         if (currentScreen == SCREEN_MENU) {
         BeginDrawing();
         ClearBackground(BLUE);
@@ -127,8 +198,15 @@ int main(void)
         if (DrawClearButton(PlayBtn, "Play", 40, WHITE, LIGHTGRAY)) {
             currentScreen = SCREEN_MAP;
         }
-
+        // added by marvinn 12/09/26 20:00pm
         if (DrawClearButton(ExitBtn, "Exit", 40, WHITE, LIGHTGRAY)) {
+            for (int i = 0; i < 3; i++) {
+                if (IsMusicValid(tracks[i])) {
+                    UnloadMusicStream(tracks[i]);
+                }
+            }
+            CloseAudioDevice();
+            UnloadGameAssets(&assets);
             CloseWindow();
             return 0;
         }
@@ -460,9 +538,21 @@ int main(void)
     
     
     }
-
-    UnloadGameAssets(&assets);
-    CloseWindow();
+    //added by marvinn 12/09/26 20:00pm
+    // this is the cleanup code that unloads the music tracks and closes the audio device and window
+    // what each line does:
+    // 1. Loop through the music tracks and unload them if they are valid
+    // 2. Close the audio device
+    // 3. Unloads the game assets
+    for (int i = 0; i < 3; i++) {
+         if (IsMusicValid(tracks[i])) {
+            UnloadMusicStream(tracks[i]);
+         }
+     }
+     CloseAudioDevice();
+     UnloadGameAssets(&assets);
+     // 4. Close the window
+     CloseWindow();
 
     return 0;
 }
