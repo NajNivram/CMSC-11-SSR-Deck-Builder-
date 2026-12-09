@@ -50,13 +50,14 @@ int main(void)
     // 4. Set the active track to the calm track for the main menu
     InitAudioDevice();
 
-    Music tracks[3] = {
+    Music tracks[4] = {
         LoadMusicStream("Assets/Audio/Climbing Cadenza.ogg"),
         LoadMusicStream("Assets/Audio/Moonlit Halls (Action).ogg"),
-        LoadMusicStream("Assets/Audio/Moonlit Halls (Calm).ogg")
+        LoadMusicStream("Assets/Audio/Moonlit Halls (Calm).ogg"),
+        LoadMusicStream("Assets/Audio/miniboss.wav")
     };
 
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 4; i++) {
         if (IsMusicValid(tracks[i])) {
             tracks[i].looping = true;
             SetMusicVolume(tracks[i], 0.5f);
@@ -164,21 +165,23 @@ int main(void)
         // 2. Determine the desired track based on the current screen and selected map tile
         // 3. Switch to the desired track if it's different from the active track
         // 4. Update the music stream for the active track
-        if (activeTrack >= 0 && IsMusicValid(tracks[activeTrack])) {
-            int desiredTrack = 2; // Moonlit Halls (Calm) for Menu, Map, Shop, Camp, Event
-            if (currentScreen == SCREEN_BATTLE) {
-            if (selectedMapTile == MAP_TILE_BOSS) {
-                 desiredTrack = 0; // Climbing Cadenza for the final Boss tile
-             } else if (selectedMapTile != MAP_TILE_MINIBOSS) {
-                 desiredTrack = 1; // Moonlit Halls (Action) for normal enemy tiles
-                }
-    // MAP_TILE_MINIBOSS stays on desiredTrack = 2 (left alone for now)
-}
-
-switch_music_track(tracks, &activeTrack, desiredTrack);
+     if (activeTrack >= 0 && IsMusicValid(tracks[activeTrack])) {
             UpdateMusicStream(tracks[activeTrack]);
         }
 
+        int desiredTrack = 2; // Moonlit Halls (Calm) for Menu, Map, Shop, Camp, Event
+        if (currentScreen == SCREEN_BATTLE) {
+            if (selectedMapTile == MAP_TILE_BOSS) {
+                desiredTrack = 0; // Climbing Cadenza for the final Boss tile
+            } else if (selectedMapTile == MAP_TILE_MINIBOSS) {
+                desiredTrack = 3; // Miniboss track for the miniboss tile
+            } else {
+                desiredTrack = 1; // Moonlit Halls (Action) for regular enemy tiles
+            }
+        }
+
+        switch_music_track(tracks, &activeTrack, desiredTrack);
+    
         if (currentScreen == SCREEN_MENU) {
         BeginDrawing();
         ClearBackground(BLUE);
@@ -200,7 +203,7 @@ switch_music_track(tracks, &activeTrack, desiredTrack);
         }
         // added by marvinn 12/09/26 20:00pm
         if (DrawClearButton(ExitBtn, "Exit", 40, WHITE, LIGHTGRAY)) {
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < 4; i++) {
                 if (IsMusicValid(tracks[i])) {
                     UnloadMusicStream(tracks[i]);
                 }
@@ -541,17 +544,17 @@ switch_music_track(tracks, &activeTrack, desiredTrack);
     //added by marvinn 12/09/26 20:00pm
     // this is the cleanup code that unloads the music tracks and closes the audio device and window
     // what each line does:
-    // 1. Loop through the music tracks and unload them if they are valid
-    // 2. Close the audio device
+    // 1. Loops through the music tracks and unload them if they are valid
+    // 2. Closes the audio device
     // 3. Unloads the game assets
-    for (int i = 0; i < 3; i++) {
+    // 4. Closes the window
+    for (int i = 0; i < 4; i++) {
          if (IsMusicValid(tracks[i])) {
             UnloadMusicStream(tracks[i]);
          }
      }
      CloseAudioDevice();
      UnloadGameAssets(&assets);
-     // 4. Close the window
      CloseWindow();
 
     return 0;
