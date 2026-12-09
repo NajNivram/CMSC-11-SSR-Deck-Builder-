@@ -104,11 +104,26 @@ CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/assets.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/assets.c.s"
 	C:\msys64\ucrt64\bin\cc.exe $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\Source\assets.c" -o CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\Source\assets.c.s
 
+CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/cards.c.obj: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/flags.make
+CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/cards.c.obj: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/includes_C.rsp
+CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/cards.c.obj: C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Source/cards.c
+CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/cards.c.obj: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\build\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_3) "Building C object CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/cards.c.obj"
+	C:\msys64\ucrt64\bin\cc.exe $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/cards.c.obj -MF CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\Source\cards.c.obj.d -o CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\Source\cards.c.obj -c "C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\Source\cards.c"
+
+CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/cards.c.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/cards.c.i"
+	C:\msys64\ucrt64\bin\cc.exe $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E "C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\Source\cards.c" > CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\Source\cards.c.i
+
+CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/cards.c.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/cards.c.s"
+	C:\msys64\ucrt64\bin\cc.exe $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\Source\cards.c" -o CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\Source\cards.c.s
+
 CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/combat.c.obj: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/flags.make
 CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/combat.c.obj: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/includes_C.rsp
 CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/combat.c.obj: C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Source/combat.c
 CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/combat.c.obj: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\build\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_3) "Building C object CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/combat.c.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\build\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_4) "Building C object CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/combat.c.obj"
 	C:\msys64\ucrt64\bin\cc.exe $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/combat.c.obj -MF CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\Source\combat.c.obj.d -o CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\Source\combat.c.obj -c "C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\Source\combat.c"
 
 CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/combat.c.i: cmake_force
@@ -118,21 +133,6 @@ CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/combat.c.i: cmake_force
 CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/combat.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/combat.c.s"
 	C:\msys64\ucrt64\bin\cc.exe $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\Source\combat.c" -o CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\Source\combat.c.s
-
-CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/database.c.obj: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/flags.make
-CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/database.c.obj: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/includes_C.rsp
-CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/database.c.obj: C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Source/database.c
-CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/database.c.obj: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\build\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_4) "Building C object CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/database.c.obj"
-	C:\msys64\ucrt64\bin\cc.exe $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/database.c.obj -MF CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\Source\database.c.obj.d -o CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\Source\database.c.obj -c "C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\Source\database.c"
-
-CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/database.c.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/database.c.i"
-	C:\msys64\ucrt64\bin\cc.exe $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E "C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\Source\database.c" > CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\Source\database.c.i
-
-CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/database.c.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/database.c.s"
-	C:\msys64\ucrt64\bin\cc.exe $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\Source\database.c" -o CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\Source\database.c.s
 
 CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/deck.c.obj: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/flags.make
 CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/deck.c.obj: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/includes_C.rsp
@@ -198,8 +198,8 @@ CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/tween.c.s: cmake_force
 CMSC__11__SSR__Deck__Builder___OBJECTS = \
 "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/UI.c.obj" \
 "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/assets.c.obj" \
+"CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/cards.c.obj" \
 "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/combat.c.obj" \
-"CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/database.c.obj" \
 "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/deck.c.obj" \
 "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/main.c.obj" \
 "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/map.c.obj" \
@@ -210,8 +210,8 @@ CMSC__11__SSR__Deck__Builder___EXTERNAL_OBJECTS =
 
 CMSC-11-SSR-Deck-Builder-.exe: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/UI.c.obj
 CMSC-11-SSR-Deck-Builder-.exe: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/assets.c.obj
+CMSC-11-SSR-Deck-Builder-.exe: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/cards.c.obj
 CMSC-11-SSR-Deck-Builder-.exe: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/combat.c.obj
-CMSC-11-SSR-Deck-Builder-.exe: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/database.c.obj
 CMSC-11-SSR-Deck-Builder-.exe: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/deck.c.obj
 CMSC-11-SSR-Deck-Builder-.exe: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/main.c.obj
 CMSC-11-SSR-Deck-Builder-.exe: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/map.c.obj

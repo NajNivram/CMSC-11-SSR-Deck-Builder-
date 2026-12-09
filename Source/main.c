@@ -3,13 +3,11 @@
 #include "../Include/tween.h"
 #include "../Include/UI.h"
 #include "../Include/structs.h"
-#include "../Include/database.h"
-#include "../Include/deck.h"
+#include "../Include/cards.h"
 #include "../Include/combat.h"
+#include "../Include/deck.h"
 #include "../Include/map.h"
 #include <time.h>
-
-#define MAX_DATABASE_CARDS 500 // new safety limit for our card array CUZ CYAN HUMOROUSLY SAID 500
 
 // added by marvinn 12/09/26 20:00pm
 // this function switches the music track to the next one, stopping the current track if it's playing
@@ -73,18 +71,19 @@ int main(void)
     srand((unsigned int)time(NULL));
 
     // this is for loading the card database "cards.csv"
-    Card cardDatabase[MAX_DATABASE_CARDS];
-    loadCardDatabase(cardDatabase, "Assets/cards.csv");
+    Card cardDatabase[MAX_DATABASE_CARDS] = {0};
+    const int cardDatabaseCount =
+        loadCardDatabase(cardDatabase, "Assets/cards.csv");
 
     // for the deckkkkkkkkkkkkkkk of the player, we initialize it with the starting cards from the database/csv file heh
     Deck playerMasterDeck;
-    initializeStartingDeck(&playerMasterDeck, cardDatabase, MAX_DATABASE_CARDS);
+    initializeStartingDeck(&playerMasterDeck, cardDatabase, cardDatabaseCount);
 
     //hero stuff
     MC mc = {0};
     strcpy(mc.player.name, "guy");
-    mc.player.max_hp = 50;
-    mc.player.current_hp = 40;
+    mc.player.max_hp = 65;
+    mc.player.current_hp = 65;
 
     //buttons
     Rectangle PlayBtn = { 1000, 450, 200, 60 };
@@ -96,7 +95,7 @@ int main(void)
     int posX = (GetScreenWidth() - rectWidth) / 2;   // Horizontal center
     int posY = rectHeight;
 
-    Vector2 HeroPosition = { 1.0f , 110.0f };
+    Vector2 HeroPosition = { 40.0f , 160.0f };
     
     GameAssets assets = {0};
     if (!LoadGameAssets(&assets)) {
@@ -108,22 +107,9 @@ int main(void)
     const Rectangle panelTileSource = {0.0f, 330.0f, 320.0f, 710.0f};
     const Rectangle currentLocationIconSource = {3.0f, 13.0f, 253.0f, 252.0f};
     const Rectangle heroSource = {181.0f, 98.0f, 576.0f, 505.0f};
-    const Rectangle enemySpriteSources[5] = {
-        {29.0f, 119.0f, 695.0f, 422.0f},
-        {153.0f, 147.0f, 624.0f, 510.0f},
-        {135.0f, 206.0f, 1038.0f, 578.0f},
-        {583.0f, 122.0f, 740.0f, 724.0f},
-        {110.0f, 182.0f, 515.0f, 395.0f}
-    };
-    const char *enemyNames[5] = {"Scuttlebug", "Spirr", "Manti", "Gein", "Danger"};
-    const int enemyMaxHealth[5] = {10, 15, 20, 30, 35};
-    const char *battleCardNames[4] = {"Forward Slash", "Deep Cut", "Heal", "Block"};
-    const BattleCardType battleCardTypes[4] = {
-        BATTLE_CARD_FORWARD_SLASH, BATTLE_CARD_DEEP_CUT,
-        BATTLE_CARD_HEAL, BATTLE_CARD_BLOCK
-    };
+    int starterOfferIndices[3] = {-1, -1, -1};
 
-    const float heroScale = 0.5f;
+    const float heroScale = 0.4f;
     const int heroBottomY = (int)(HeroPosition.y + heroSource.height * heroScale);
     const Rectangle heroBounds = {
         HeroPosition.x,
@@ -145,13 +131,15 @@ int main(void)
     int mapLane = -1;
     int currentMapLane = -1;
     MapTileType selectedMapTile = MAP_TILE_START;
-    int currentEnemyIndex = -1;
+    EnemyID currentEnemy = ENEMY_COUNT;
     Fighter enemy = {0};
-    enemy.max_hp = 35;
-    enemy.current_hp = enemy.max_hp;
-    BattleCardType battleSlotCards[BOARD_SLOTS] = {
-        BATTLE_CARD_EMPTY, BATTLE_CARD_EMPTY, BATTLE_CARD_EMPTY, BATTLE_CARD_EMPTY
-    };
+    Battle battle = {0};
+    bool battleLost = false;
+    bool isResolvingTurn = false;
+    int nextBattleSlot = 0;
+    int activeResolutionSlot = -1;
+    double lastSlotActivationTime = 0.0;
+    int rewardOfferIndices[2] = {-1, -1};
 
     GameScreen currentScreen = SCREEN_MENU;
     
@@ -199,7 +187,17 @@ int main(void)
         DrawTextureEx(assets.logo, left, 0.0f, 0.7f, WHITE);
 
         if (DrawClearButton(PlayBtn, "Play", 40, WHITE, LIGHTGRAY)) {
-            currentScreen = SCREEN_MAP;
+            if (cardDatabaseCount >= 3) {
+                for (int i = 0; i < 3; i++) {
+                    starterOfferIndices[i] =
+                        choose_card_index(cardDatabase, cardDatabaseCount, 0,
+                                          starterOfferIndices, i);
+                }
+                currentScreen = SCREEN_STARTER;
+            } else {
+                TraceLog(LOG_ERROR,
+                         "Not enough cards in the database for starter choices.");
+            }
         }
         // added by marvinn 12/09/26 20:00pm
         if (DrawClearButton(ExitBtn, "Exit", 40, WHITE, LIGHTGRAY)) {
@@ -215,6 +213,158 @@ int main(void)
         }
 
         
+        EndDrawing();
+    }
+
+    else if (currentScreen == SCREEN_STARTER) {
+        BeginDrawing();
+        ClearBackground(DARKBLUE);
+        DrawCenteredText((Rectangle){0.0f, 52.0f, (float)screenWidth, 44.0f},
+                         "Choose one starter card", 32, WHITE);
+
+        const float cardHeight = 280.0f;
+        const float cardGap = 32.0f;
+        const float cardWidth = cardHeight *
+                                (float)assets.battleCardBackgrounds[0].width /
+                                (float)assets.battleCardBackgrounds[0].height;
+        const float cardsWidth = 3.0f * cardWidth + 2.0f * cardGap;
+        const float cardsStartX = (screenWidth - cardsWidth) / 2.0f;
+        const float cardsY = 178.0f;
+        const Vector2 mousePosition = GetMousePosition();
+
+        for (int i = 0; i < 3; i++) {
+            const int databaseIndex = starterOfferIndices[i];
+            if (databaseIndex < 0 || databaseIndex >= cardDatabaseCount) {
+                TraceLog(LOG_ERROR, "Invalid starter card index: %d",
+                         databaseIndex);
+                continue;
+            }
+            const Card *card = &cardDatabase[databaseIndex];
+            if (card->rarity < 1 || card->rarity > CARD_RARITY_COUNT) {
+                TraceLog(LOG_ERROR, "Invalid rarity %d for starter card: %s",
+                         card->rarity, card->name);
+                continue;
+            }
+
+            const int rarityIndex = card->rarity - 1;
+            const Texture2D cardBackground =
+                assets.battleCardBackgrounds[rarityIndex];
+            const Rectangle cardSource = {
+                0.0f, 0.0f, (float)cardBackground.width,
+                (float)cardBackground.height
+            };
+            const Rectangle cardBounds = {
+                cardsStartX + i * (cardWidth + cardGap),
+                cardsY,
+                cardWidth,
+                cardHeight
+            };
+            const bool hovered = CheckCollisionPointRec(mousePosition, cardBounds);
+            DrawTexturePro(cardBackground, cardSource, cardBounds,
+                           (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+            DrawCenteredText((Rectangle){cardBounds.x + 8.0f,
+                                         cardBounds.y + cardBounds.height - 58.0f,
+                                         cardBounds.width - 16.0f, 26.0f},
+                             card->name, 18, WHITE);
+            draw_rarity_stars(assets.rarityStarFont,
+                              (Rectangle){cardBounds.x + 8.0f,
+                                          cardBounds.y + cardBounds.height - 31.0f,
+                                          cardBounds.width - 16.0f, 24.0f},
+                              card->rarity);
+            draw_wrapped_centered_text(
+                (Rectangle){cardBounds.x - 8.0f,
+                            cardBounds.y + cardBounds.height + 8.0f,
+                            cardBounds.width + 16.0f, 48.0f},
+                card_description(card), 14, LIGHTGRAY);
+            if (hovered) {
+                DrawRectangleLinesEx(cardBounds, 3.0f, GOLD);
+            }
+            if (hovered && IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+                if (playerMasterDeck.count >= MAX_DECK) {
+                    TraceLog(LOG_ERROR, "Cannot add starter card: deck is full.");
+                } else {
+                    playerMasterDeck.card[playerMasterDeck.count++] = *card;
+                    currentScreen = SCREEN_MAP;
+                }
+            }
+        }
+
+        EndDrawing();
+    }
+
+    else if (currentScreen == SCREEN_REWARD) {
+        BeginDrawing();
+        ClearBackground(DARKBLUE);
+        DrawCenteredText((Rectangle){0.0f, 48.0f, (float)screenWidth, 46.0f},
+                         "Choose one reward card", 32, WHITE);
+        DrawCenteredText((Rectangle){0.0f, 96.0f, (float)screenWidth, 30.0f},
+                         "Click a card to add it to your deck.", 18, LIGHTGRAY);
+
+        const float cardHeight = 320.0f;
+        const float cardGap = 60.0f;
+        const float cardWidth = cardHeight *
+                                (float)assets.battleCardBackgrounds[0].width /
+                                (float)assets.battleCardBackgrounds[0].height;
+        const float cardsWidth = 2.0f * cardWidth + cardGap;
+        const float cardsStartX = (screenWidth - cardsWidth) / 2.0f;
+        const float cardsY = 165.0f;
+        const Vector2 mousePosition = GetMousePosition();
+
+        for (int i = 0; i < 2; i++) {
+            const int databaseIndex = rewardOfferIndices[i];
+            if (databaseIndex < 0 || databaseIndex >= cardDatabaseCount) {
+                TraceLog(LOG_ERROR, "Invalid reward card index: %d",
+                         databaseIndex);
+                continue;
+            }
+
+            const Card *card = &cardDatabase[databaseIndex];
+            if (card->rarity < 1 || card->rarity > CARD_RARITY_COUNT) {
+                TraceLog(LOG_ERROR, "Invalid reward rarity %d for card: %s",
+                         card->rarity, card->name);
+                continue;
+            }
+            const Texture2D background =
+                assets.battleCardBackgrounds[card->rarity - 1];
+            const Rectangle source = {
+                0.0f, 0.0f, (float)background.width, (float)background.height
+            };
+            const Rectangle bounds = {
+                cardsStartX + i * (cardWidth + cardGap),
+                cardsY, cardWidth, cardHeight
+            };
+            const bool hovered = CheckCollisionPointRec(mousePosition, bounds);
+
+            DrawTexturePro(background, source, bounds, (Vector2){0.0f, 0.0f},
+                           0.0f, WHITE);
+            DrawCenteredText((Rectangle){bounds.x + 8.0f,
+                                         bounds.y + bounds.height - 70.0f,
+                                         bounds.width - 16.0f, 30.0f},
+                             card->name, 18, WHITE);
+            draw_rarity_stars(assets.rarityStarFont,
+                              (Rectangle){bounds.x + 8.0f,
+                                          bounds.y + bounds.height - 38.0f,
+                                          bounds.width - 16.0f, 26.0f},
+                              card->rarity);
+            DrawCenteredText((Rectangle){bounds.x - 24.0f,
+                                         bounds.y + bounds.height + 16.0f,
+                                         bounds.width + 48.0f, 72.0f},
+                             card_description(card), 14, LIGHTGRAY);
+            if (hovered) {
+                DrawRectangleLinesEx(bounds, 3.0f, GOLD);
+            }
+            if (hovered && IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+                if (playerMasterDeck.count >= MAX_DECK) {
+                    TraceLog(LOG_ERROR,
+                             "Cannot add reward card: deck is full.");
+                } else {
+                    playerMasterDeck.card[playerMasterDeck.count++] = *card;
+                    rewardOfferIndices[0] = -1;
+                    rewardOfferIndices[1] = -1;
+                    currentScreen = SCREEN_MAP;
+                }
+            }
+        }
         EndDrawing();
     }
 
@@ -279,14 +429,14 @@ int main(void)
                     selectedMapTile = areaMap[i].top;
                     currentScreen = mapTileScreen(selectedMapTile);
                     if (currentScreen == SCREEN_BATTLE) {
-                        currentEnemyIndex = rand() % 5;
-                        strcpy(enemy.name, enemyNames[currentEnemyIndex]);
-                        enemy.max_hp = enemyMaxHealth[currentEnemyIndex];
-                        enemy.current_hp = enemy.max_hp;
-                        enemy.shield = 0;
-                        enemy.active_buff = (BuffEffect){STATUS_NONE, BUFF_NONE, 0, 0};
-                        enemy.active_debuff = (DebuffEffect){STATUS_NONE, DEBUFF_NONE, 0, 0};
-                        mc.player.shield = 0;
+                        currentEnemy = choose_enemy_for_tile(selectedMapTile);
+                        initialize_enemy(&enemy, currentEnemy);
+                        initializeBattle(&battle, &mc, &playerMasterDeck,
+                                         enemy, currentEnemy);
+                        battleLost = false;
+                        isResolvingTurn = false;
+                        nextBattleSlot = 0;
+                        activeResolutionSlot = -1;
                     }
                 } else if (bottomSelectable && IsMouseButtonReleased(MOUSE_BUTTON_LEFT) &&
                            CheckCollisionPointRec(mousePosition, bottomBounds)) {
@@ -295,14 +445,14 @@ int main(void)
                     selectedMapTile = areaMap[i].bottom;
                     currentScreen = mapTileScreen(selectedMapTile);
                     if (currentScreen == SCREEN_BATTLE) {
-                        currentEnemyIndex = rand() % 5;
-                        strcpy(enemy.name, enemyNames[currentEnemyIndex]);
-                        enemy.max_hp = enemyMaxHealth[currentEnemyIndex];
-                        enemy.current_hp = enemy.max_hp;
-                        enemy.shield = 0;
-                        enemy.active_buff = (BuffEffect){STATUS_NONE, BUFF_NONE, 0, 0};
-                        enemy.active_debuff = (DebuffEffect){STATUS_NONE, DEBUFF_NONE, 0, 0};
-                        mc.player.shield = 0;
+                        currentEnemy = choose_enemy_for_tile(selectedMapTile);
+                        initialize_enemy(&enemy, currentEnemy);
+                        initializeBattle(&battle, &mc, &playerMasterDeck,
+                                         enemy, currentEnemy);
+                        battleLost = false;
+                        isResolvingTurn = false;
+                        nextBattleSlot = 0;
+                        activeResolutionSlot = -1;
                     }
                 }
             } else {
@@ -327,14 +477,14 @@ int main(void)
                     selectedMapTile = areaMap[i].top;
                     currentScreen = mapTileScreen(selectedMapTile);
                     if (currentScreen == SCREEN_BATTLE) {
-                        currentEnemyIndex = rand() % 5;
-                        strcpy(enemy.name, enemyNames[currentEnemyIndex]);
-                        enemy.max_hp = enemyMaxHealth[currentEnemyIndex];
-                        enemy.current_hp = enemy.max_hp;
-                        enemy.shield = 0;
-                        enemy.active_buff = (BuffEffect){STATUS_NONE, BUFF_NONE, 0, 0};
-                        enemy.active_debuff = (DebuffEffect){STATUS_NONE, DEBUFF_NONE, 0, 0};
-                        mc.player.shield = 0;
+                        currentEnemy = choose_enemy_for_tile(selectedMapTile);
+                        initialize_enemy(&enemy, currentEnemy);
+                        initializeBattle(&battle, &mc, &playerMasterDeck,
+                                         enemy, currentEnemy);
+                        battleLost = false;
+                        isResolvingTurn = false;
+                        nextBattleSlot = 0;
+                        activeResolutionSlot = -1;
                     }
                 }
             }
@@ -352,54 +502,91 @@ int main(void)
     }
 
     else if (currentScreen == SCREEN_BATTLE) {
+        const double currentTime = GetTime();
+        if (isResolvingTurn &&
+            currentTime - lastSlotActivationTime >= 0.5) {
+            lastSlotActivationTime = currentTime;
+            if (nextBattleSlot < BOARD_SLOTS) {
+                activeResolutionSlot = nextBattleSlot;
+                resolvePlayerCardSlot(&battle, nextBattleSlot);
+                resolveEnemyCardSlot(&battle, nextBattleSlot);
+                nextBattleSlot++;
+            } else {
+                advanceRound(&battle);
+                isResolvingTurn = false;
+                activeResolutionSlot = -1;
+            }
+
+            handle_battle_result(checkBattleEnd(&battle), selectedMapTile, &mc,
+                                 areaMap, &mapProgression, &mapLane,
+                                 &currentScreen, &battleLost,
+                                 &isResolvingTurn, &activeResolutionSlot,
+                                 cardDatabase, cardDatabaseCount,
+                                 rewardOfferIndices);
+        }
+
         BeginDrawing();
         ClearBackground(BLANK);
 
         DrawRectangle(posX, posY, rectWidth, rectHeight, DARKBLUE);
         DrawTextureEx(assets.forestBackground, forestBackgroundPosition, 0.0f, 1.0f, WHITE);
         DrawTextureEx(assets.forestFloor, forestFloorPosition, 0.0f, 1.0f, WHITE);
-        DrawTexturePro(assets.hero, heroSource, heroBounds, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+        DrawRectangle(0, posY + 8, screenWidth, screenHeight - posY - 8,
+                      Fade(BLACK, 0.92f));
+        DrawCenteredText((Rectangle){480.0f, 8.0f, 320.0f, 34.0f},
+                         TextFormat("TURN %d", battle.round_number), 24, WHITE);
+        const Rectangle playerHealthBar = {16.0f, 24.0f, 400.0f, 44.0f};
+        const Rectangle enemyHealthBar = {864.0f, 24.0f, 400.0f, 44.0f};
+        Rectangle battleHeroBounds = heroBounds;
+        battleHeroBounds.x = playerHealthBar.x +
+                            (playerHealthBar.width - battleHeroBounds.width) / 2.0f;
+        DrawTexturePro(assets.hero, heroSource, battleHeroBounds,
+                       (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
 
-        if (currentEnemyIndex >= 0) {
-            const Rectangle enemySource = enemySpriteSources[currentEnemyIndex];
-            float enemyScale = 270.0f / enemySource.height;
-            if (currentEnemyIndex == 0) {
-                enemyScale /= 3.0f;
-            } else if (currentEnemyIndex == 2) {
-                enemyScale /= 1.3f;
-            } else {
-                enemyScale /= 1.5f;
-            }
+        if (currentEnemy < ENEMY_COUNT) {
+            const EnemyDefinition *definition = &enemyDefinitions[currentEnemy];
+            const Rectangle enemySource = definition->sprite_source;
+            const float enemyScale = definition->display_height / enemySource.height;
             const float enemyWidth = enemySource.width * enemyScale;
             const float enemyHeight = enemySource.height * enemyScale;
             const float floorY = forestFloorPosition.y + forestFloorVisibleTop;
             const Rectangle enemyBounds = {
-                screenWidth - enemyWidth - 70.0f,
+                enemyHealthBar.x + (enemyHealthBar.width - enemyWidth) / 2.0f,
                 floorY - enemyHeight,
                 enemyWidth,
                 enemyHeight
             };
-            DrawTexturePro(assets.enemySprites[currentEnemyIndex], enemySource, enemyBounds,
+            DrawTexturePro(assets.enemySprites[currentEnemy], enemySource, enemyBounds,
                            (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
-            const Rectangle enemyHealthBar = {
-                screenWidth - 400.0f, 24.0f, 360.0f, 32.0f
-            };
-            DrawHealthBar(enemyHealthBar, enemy.name, enemy.current_hp,
-                          enemy.max_hp, enemy.shield, RED);
-            DrawStatusIndicators(enemyHealthBar, &enemy);
+            DrawHealthBar(enemyHealthBar, battle.enemy.name,
+                          battle.enemy.current_hp, battle.enemy.max_hp,
+                          battle.enemy.shield, RED, true);
+            DrawStatusIndicators(assets.healthStatusBase, assets.activeStatus,
+                                 assets.buffIcons, assets.debuffIcons,
+                                 enemyHealthBar, &battle.enemy, true);
         }
 
-        const Rectangle playerHealthBar = {32.0f, 24.0f, 360.0f, 32.0f};
         DrawHealthBar(playerHealthBar, "Kurokami", mc.player.current_hp,
-                      mc.player.max_hp, mc.player.shield, GREEN);
-        DrawStatusIndicators(playerHealthBar, &mc.player);
+                      mc.player.max_hp, mc.player.shield, RED, false);
+        DrawStatusIndicators(assets.healthStatusBase, assets.activeStatus,
+                             assets.buffIcons, assets.debuffIcons,
+                             playerHealthBar, &mc.player, false);
 
         const int slotWidth = 92;
         const int slotHeight = 120;
         const int slotGap = 16;
         const int slotsWidth = BOARD_SLOTS * slotWidth + (BOARD_SLOTS - 1) * slotGap;
-        const int slotStartX = posX + (rectWidth - slotsWidth) / 2;
-        const int slotY = posY - slotHeight / 2;
+        const int actionControlsGap = 18;
+        const int arrowButtonSize = 64;
+        const int actionControlsWidth =
+            slotsWidth + actionControlsGap + arrowButtonSize;
+        const int slotStartX =
+            posX + (rectWidth - actionControlsWidth) / 2;
+        const int slotY = 154;
+        const Vector2 mousePosition = GetMousePosition();
+        Card detailCard = createEmptyCard();
+        bool hasDetailCard = false;
+        bool detailIsEnemyAction = false;
         for (int i = 0; i < BOARD_SLOTS; i++) {
             const Rectangle slotBounds = {
                 (float)(slotStartX + i * (slotWidth + slotGap)),
@@ -407,66 +594,215 @@ int main(void)
                 (float)slotWidth,
                 (float)slotHeight
             };
-            if (battleSlotCards[i] >= 0) {
-                const Rectangle cardSource = {
-                    0.0f, 0.0f, (float)assets.battleCardBackground.width,
-                    (float)assets.battleCardBackground.height
-                };
-                DrawTexturePro(assets.battleCardBackground, cardSource, slotBounds,
-                               (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
-                DrawCenteredText(slotBounds, battleCardNames[battleSlotCards[i]], 11, WHITE);
-            } else {
-                DrawRectangleRec(slotBounds, Fade(DARKBLUE, 0.35f));
-                DrawRectangleLinesEx(slotBounds, 2.0f, LIGHTGRAY);
+            const bool enemyAction = battle.enemy_slots[i].is_active;
+            const Card *slotCard = enemyAction
+                                       ? &battle.enemy_slots[i]
+                                       : &battle.player_slots[i];
+            const bool slotActive = slotCard->is_active;
+            const bool slotHovered =
+                CheckCollisionPointRec(mousePosition, slotBounds);
+            if (slotActive && slotHovered) {
+                detailCard = *slotCard;
+                hasDetailCard = true;
+                detailIsEnemyAction = enemyAction;
+            }
+            const int rarityIndex =
+                slotActive && slotCard->rarity >= 1 &&
+                        slotCard->rarity <= CARD_RARITY_COUNT
+                    ? slotCard->rarity - 1
+                    : 0;
+            const Texture2D cardBackground =
+                assets.battleCardBackgrounds[rarityIndex];
+            const Rectangle cardSource = {
+                0.0f, 0.0f, (float)cardBackground.width,
+                (float)cardBackground.height
+            };
+            DrawTexturePro(cardBackground, cardSource, slotBounds,
+                           (Vector2){0.0f, 0.0f}, 0.0f,
+                           !slotActive ? Fade(WHITE, 0.45f)
+                                       : enemyAction ? Fade(RED, 0.72f) : WHITE);
+            if (slotActive) {
+                DrawCenteredText((Rectangle){slotBounds.x + 4.0f,
+                                             slotBounds.y + slotBounds.height - 34.0f,
+                                             slotBounds.width - 8.0f, 24.0f},
+                                 slotCard->name, 11,
+                                 enemyAction ? LIGHTGRAY : WHITE);
+                if (enemyAction) {
+                    DrawCenteredText((Rectangle){slotBounds.x + 3.0f,
+                                                 slotBounds.y + 5.0f,
+                                                 slotBounds.width - 6.0f, 18.0f},
+                                     "ENEMY", 10, RED);
+                } else if (battle.negated_player_slots[i]) {
+                    DrawCenteredText((Rectangle){slotBounds.x + 3.0f,
+                                                 slotBounds.y + 5.0f,
+                                                 slotBounds.width - 6.0f, 18.0f},
+                                     "NEGATED", 10, RED);
+                }
+            }
+            if (isResolvingTurn && activeResolutionSlot == i) {
+                DrawRectangleLinesEx(slotBounds, 4.0f, GOLD);
+            } else if (slotHovered) {
+                DrawRectangleLinesEx(slotBounds, 2.0f, GOLD);
             }
         }
 
-        const int choiceCardHeight = 128;
-        const int choiceCardGap = 12;
-        const float choiceCardWidth = choiceCardHeight *
-                                      (float)assets.battleCardBackground.width /
-                                      (float)assets.battleCardBackground.height;
-        const float choiceCardsWidth = 4 * choiceCardWidth + 3 * choiceCardGap;
-        const float choiceCardsStartX = (screenWidth - choiceCardsWidth) / 2.0f;
-        const float choiceCardsY = screenHeight - choiceCardHeight - 16.0f;
-        const Rectangle cardSource = {
-            0.0f, 0.0f, (float)assets.battleCardBackground.width,
-            (float)assets.battleCardBackground.height
+        const float deckHeight = 166.0f;
+        const float deckWidth = deckHeight * (float)assets.deckBackground.width /
+                                (float)assets.deckBackground.height;
+        const Rectangle deckBounds = {
+            16.0f, screenHeight - deckHeight - 14.0f, deckWidth, deckHeight
         };
-        const Vector2 mousePosition = GetMousePosition();
-        for (int cardIndex = 0; cardIndex < 4; cardIndex++) {
+        const Rectangle deckSource = {
+            0.0f, 0.0f, (float)assets.deckBackground.width,
+            (float)assets.deckBackground.height
+        };
+        DrawTexturePro(assets.deckBackground, deckSource, deckBounds,
+                       (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+        DrawCenteredText((Rectangle){deckBounds.x + 8.0f, deckBounds.y + 62.0f,
+                                     deckBounds.width - 16.0f, 34.0f},
+                         TextFormat("%d", battle.draw_pile.count), 24, WHITE);
+        DrawCenteredText((Rectangle){deckBounds.x + 8.0f, deckBounds.y + 101.0f,
+                                     deckBounds.width - 16.0f, 22.0f},
+                         "DRAW PILE", 10, LIGHTGRAY);
+        DrawCenteredText((Rectangle){deckBounds.x + 8.0f, deckBounds.y + 123.0f,
+                                     deckBounds.width - 16.0f, 20.0f},
+                         TextFormat("GRAVE %d", battle.discard_pile.count),
+                         10, LIGHTGRAY);
+
+        const int descriptionHeight = 196;
+        const Texture2D defaultDescriptionBackground =
+            assets.cardDescriptionBackgrounds[0];
+        const float descriptionWidth = descriptionHeight *
+                                       (float)defaultDescriptionBackground.width /
+                                       (float)defaultDescriptionBackground.height;
+        const Rectangle descriptionBounds = {
+            screenWidth - descriptionWidth - 16.0f,
+            screenHeight - descriptionHeight - 14.0f,
+            descriptionWidth,
+            (float)descriptionHeight
+        };
+        const float handStartX = deckBounds.x + deckBounds.width + 20.0f;
+        const float handAvailableWidth =
+            descriptionBounds.x - handStartX - 14.0f;
+        const int handCardGap = battle.hand_count <= 5 ? 14 : 8;
+        const Texture2D defaultCardBackground = assets.battleCardBackgrounds[0];
+        const float cardAspect = (float)defaultCardBackground.width /
+                                 (float)defaultCardBackground.height;
+        float handCardHeight = 156.0f;
+        if (battle.hand_count > 0) {
+            const float availableCardHeight =
+                (handAvailableWidth -
+                 (battle.hand_count - 1) * handCardGap) /
+                (battle.hand_count * cardAspect);
+            if (availableCardHeight < handCardHeight) {
+                handCardHeight = availableCardHeight;
+            }
+        }
+        const float handCardWidth = handCardHeight * cardAspect;
+        const float handCardsWidth =
+            battle.hand_count * handCardWidth +
+            (battle.hand_count > 0 ? battle.hand_count - 1 : 0) * handCardGap;
+        const float handCardStartX =
+            handStartX + (handAvailableWidth - handCardsWidth) / 2.0f;
+        const float handCardsY = screenHeight - handCardHeight - 16.0f;
+        for (int cardIndex = 0; cardIndex < battle.hand_count; cardIndex++) {
+            const Card *card = &battle.hand[cardIndex];
+            if (card->rarity < 1 || card->rarity > CARD_RARITY_COUNT) {
+                TraceLog(LOG_ERROR, "Invalid rarity %d for card: %s",
+                         card->rarity, card->name);
+                continue;
+            }
+            const Texture2D cardBackground =
+                assets.battleCardBackgrounds[card->rarity - 1];
+            const Rectangle cardSource = {
+                0.0f, 0.0f, (float)cardBackground.width,
+                (float)cardBackground.height
+            };
             const Rectangle cardBounds = {
-                choiceCardsStartX + cardIndex * (choiceCardWidth + choiceCardGap),
-                choiceCardsY,
-                choiceCardWidth,
-                (float)choiceCardHeight
+                handCardStartX + cardIndex * (handCardWidth + handCardGap),
+                handCardsY,
+                handCardWidth,
+                handCardHeight
             };
             const bool hovered = CheckCollisionPointRec(mousePosition, cardBounds);
-            DrawTexturePro(assets.battleCardBackground, cardSource, cardBounds,
+            DrawTexturePro(cardBackground, cardSource, cardBounds,
                            (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
-            DrawCenteredText(cardBounds, battleCardNames[cardIndex], 11, WHITE);
+            DrawCenteredText((Rectangle){cardBounds.x + 4.0f,
+                                         cardBounds.y + cardBounds.height - 34.0f,
+                                         cardBounds.width - 8.0f, 24.0f},
+                             card->name, 12, WHITE);
             if (hovered) {
+                detailCard = *card;
+                hasDetailCard = true;
+                detailIsEnemyAction = false;
                 DrawRectangleLinesEx(cardBounds, 2.0f, GOLD);
             }
 
-            if (hovered && IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+            if (!battleLost && !isResolvingTurn && hovered &&
+                IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
                 for (int slot = 0; slot < BOARD_SLOTS; slot++) {
-                    if (battleSlotCards[slot] == BATTLE_CARD_EMPTY) {
-                        battleSlotCards[slot] = battleCardTypes[cardIndex];
+                    if (!battle.player_slots[slot].is_active &&
+                        playCardToSlot(&battle, cardIndex, slot)) {
                         break;
                     }
                 }
+                break;
             }
         }
 
-        const int arrowButtonSize = 64;
+        const int descriptionRarityIndex =
+            hasDetailCard && detailCard.rarity >= 1 &&
+                    detailCard.rarity <= CARD_RARITY_COUNT
+                ? detailCard.rarity - 1
+                : 0;
+        const Texture2D descriptionBackground =
+            assets.cardDescriptionBackgrounds[descriptionRarityIndex];
+        const Rectangle descriptionSource = {
+            0.0f, 0.0f, (float)descriptionBackground.width,
+            (float)descriptionBackground.height
+        };
+        DrawTexturePro(descriptionBackground, descriptionSource,
+                       descriptionBounds, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+
+        const Rectangle descriptionNameBounds = {
+            descriptionBounds.x + descriptionBounds.width * 0.04f,
+            descriptionBounds.y + descriptionBounds.height * 0.12f,
+            descriptionBounds.width * 0.28f,
+            descriptionBounds.height * 0.76f
+        };
+        const Rectangle descriptionTextBounds = {
+            descriptionBounds.x + descriptionBounds.width * 0.37f,
+            descriptionBounds.y + descriptionBounds.height * 0.12f,
+            descriptionBounds.width * 0.59f,
+            descriptionBounds.height * 0.76f
+        };
+        if (hasDetailCard) {
+            draw_wrapped_centered_text(descriptionNameBounds, detailCard.name,
+                                       16, WHITE);
+            draw_wrapped_centered_text(descriptionTextBounds,
+                                       detailIsEnemyAction
+                                           ? enemy_card_description(&detailCard)
+                                           : card_description(&detailCard),
+                                       13,
+                                       LIGHTGRAY);
+        } else {
+            draw_wrapped_centered_text(
+                descriptionTextBounds,
+                battleLost ? "You were defeated."
+                           : "Hover over a card or action slot to view its effect.",
+                14, LIGHTGRAY);
+        }
+
         const Rectangle arrowButtonBounds = {
-            (float)(slotStartX + slotsWidth + 18),
+            (float)(slotStartX + slotsWidth + actionControlsGap),
             (float)(slotY + (slotHeight - arrowButtonSize) / 2),
             (float)arrowButtonSize,
             (float)arrowButtonSize
         };
-        const bool arrowHovered = CheckCollisionPointRec(mousePosition, arrowButtonBounds);
+        const bool actionSlotsFilled = areActionSlotsFilled(&battle);
+        const bool arrowHovered = !isResolvingTurn && actionSlotsFilled &&
+                                  CheckCollisionPointRec(mousePosition,
+                                                        arrowButtonBounds);
         DrawRectangleRec(arrowButtonBounds, arrowHovered ? GRAY : DARKGRAY);
         DrawRectangleLinesEx(arrowButtonBounds, 2.0f, WHITE);
         const float arrowScale = 48.0f /
@@ -488,27 +824,37 @@ int main(void)
         };
         DrawTexturePro(assets.battleArrowIcon, arrowSource, arrowBounds,
                        (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
-        if (arrowHovered && IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
-            resolveQuickBattleTurn(&mc, &enemy, battleSlotCards);
-            for (int slot = 0; slot < BOARD_SLOTS; slot++) {
-                battleSlotCards[slot] = BATTLE_CARD_EMPTY;
-            }
-            if (enemy.current_hp <= 0) {
-                completeCurrentTile(selectedMapTile, &mc, areaMap,
-                                    &mapProgression, &mapLane);
-                currentScreen = SCREEN_MAP;
-            }
+        DrawCenteredText((Rectangle){arrowButtonBounds.x - 8.0f,
+                                     arrowButtonBounds.y + arrowButtonBounds.height + 5.0f,
+                                     arrowButtonBounds.width + 16.0f, 22.0f},
+                         isResolvingTurn ? "RESOLVING"
+                                         : actionSlotsFilled ? "END TURN"
+                                                             : "FILL SLOTS",
+                         12, WHITE);
+        if (!battleLost && actionSlotsFilled && arrowHovered &&
+            IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+            battle.next_round_draw = 0;
+            nextBattleSlot = 0;
+            activeResolutionSlot = -1;
+            lastSlotActivationTime = GetTime();
+            isResolvingTurn = true;
         }
 
-        Rectangle nextTileButton = {screenWidth - 242.0f, screenHeight - 76.0f,
-                                    210.0f, 56.0f};
-        if (DrawButton(nextTileButton, "Continue", 22, DARKGRAY, GRAY,
-                       LIGHTGRAY, WHITE)) {
-            for (int slot = 0; slot < BOARD_SLOTS; slot++) {
-                battleSlotCards[slot] = BATTLE_CARD_EMPTY;
+        if (battleLost) {
+            const Rectangle retryButton = {
+                screenWidth / 2.0f - 115.0f, screenHeight / 2.0f - 30.0f,
+                230.0f, 60.0f
+            };
+            if (DrawButton(retryButton, "Retry Battle", 24, DARKGRAY, GRAY,
+                           LIGHTGRAY, WHITE)) {
+                mc.player.current_hp = mc.player.max_hp;
+                initializeBattle(&battle, &mc, &playerMasterDeck,
+                                 enemy, currentEnemy);
+                battleLost = false;
+                isResolvingTurn = false;
+                nextBattleSlot = 0;
+                activeResolutionSlot = -1;
             }
-            completeCurrentTile(selectedMapTile, &mc, areaMap, &mapProgression, &mapLane);
-            currentScreen = SCREEN_MAP;
         }
 
         DrawSoulPointCounter(assets.spIcon, mc.sp,

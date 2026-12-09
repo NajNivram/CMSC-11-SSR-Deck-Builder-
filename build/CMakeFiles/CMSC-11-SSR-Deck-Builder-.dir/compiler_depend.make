@@ -38,25 +38,6 @@ CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/UI.c.obj: C:/Users/jadeo/Documen
 CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/assets.c.obj: C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Source/assets.c \
   _deps/raylib-src/src/raylib.h \
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/assets.h \
-  C:/msys64/ucrt64/include/_mingw.h \
-  C:/msys64/ucrt64/include/_mingw_mac.h \
-  C:/msys64/ucrt64/include/_mingw_secapi.h \
-  C:/msys64/ucrt64/include/_mingw_stdarg.h \
-  C:/msys64/ucrt64/include/corecrt.h \
-  C:/msys64/ucrt64/include/corecrt_memory.h \
-  C:/msys64/ucrt64/include/corecrt_wstring.h \
-  C:/msys64/ucrt64/include/crtdefs.h \
-  C:/msys64/ucrt64/include/stdarg.h \
-  C:/msys64/ucrt64/include/string.h \
-  C:/msys64/ucrt64/include/vadefs.h \
-  C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/stdarg.h \
-  C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/stdbool.h
-
-CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/combat.c.obj: C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Source/combat.c \
-  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/combat.h \
-  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/structs.h \
-  _deps/raylib-src/src/raylib.h \
-  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/deck.h \
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/structs.h \
   C:/msys64/ucrt64/include/_mingw.h \
   C:/msys64/ucrt64/include/_mingw_mac.h \
@@ -85,10 +66,43 @@ CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/combat.c.obj: C:/Users/jadeo/Doc
   C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/stdbool.h \
   C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/syslimits.h
 
-CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/database.c.obj: C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Source/database.c \
-  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/database.h \
+CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/cards.c.obj: C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Source/cards.c \
+  _deps/raylib-src/src/raylib.h \
+  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/cards.h \
+  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/structs.h \
+  C:/msys64/ucrt64/include/_mingw.h \
+  C:/msys64/ucrt64/include/_mingw_mac.h \
+  C:/msys64/ucrt64/include/_mingw_off_t.h \
+  C:/msys64/ucrt64/include/_mingw_secapi.h \
+  C:/msys64/ucrt64/include/_mingw_stdarg.h \
+  C:/msys64/ucrt64/include/corecrt.h \
+  C:/msys64/ucrt64/include/corecrt_malloc.h \
+  C:/msys64/ucrt64/include/corecrt_memory.h \
+  C:/msys64/ucrt64/include/corecrt_stdio_config.h \
+  C:/msys64/ucrt64/include/corecrt_wstdio.h \
+  C:/msys64/ucrt64/include/corecrt_wstdlib.h \
+  C:/msys64/ucrt64/include/corecrt_wstring.h \
+  C:/msys64/ucrt64/include/crtdefs.h \
+  C:/msys64/ucrt64/include/errno.h \
+  C:/msys64/ucrt64/include/limits.h \
+  C:/msys64/ucrt64/include/malloc.h \
+  C:/msys64/ucrt64/include/stdarg.h \
+  C:/msys64/ucrt64/include/stdio.h \
+  C:/msys64/ucrt64/include/stdlib.h \
+  C:/msys64/ucrt64/include/string.h \
+  C:/msys64/ucrt64/include/vadefs.h \
+  C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/limits.h \
+  C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/mm_malloc.h \
+  C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/stdarg.h \
+  C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/stdbool.h \
+  C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/syslimits.h
+
+CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/combat.c.obj: C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Source/combat.c \
+  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/combat.h \
+  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/map.h \
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/structs.h \
   _deps/raylib-src/src/raylib.h \
+  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/cards.h \
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/structs.h \
   C:/msys64/ucrt64/include/_mingw.h \
   C:/msys64/ucrt64/include/_mingw_mac.h \
@@ -118,9 +132,8 @@ CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/database.c.obj: C:/Users/jadeo/D
   C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/syslimits.h
 
 CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/deck.c.obj: C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Source/deck.c \
-  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/deck.h \
-  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/structs.h \
   _deps/raylib-src/src/raylib.h \
+  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/deck.h \
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/structs.h \
   C:/msys64/ucrt64/include/_mingw.h \
   C:/msys64/ucrt64/include/_mingw_mac.h \
@@ -153,8 +166,8 @@ CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/main.c.obj: C:/Users/jadeo/Docum
   _deps/raylib-src/src/raylib.h \
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/UI.h \
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/assets.h \
+  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/cards.h \
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/combat.h \
-  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/database.h \
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/deck.h \
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/map.h \
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/structs.h \
@@ -196,6 +209,7 @@ CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/map.c.obj: C:/Users/jadeo/Docume
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/map.h \
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/structs.h \
   _deps/raylib-src/src/raylib.h \
+  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/cards.h \
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/structs.h \
   C:/msys64/ucrt64/include/_mingw.h \
   C:/msys64/ucrt64/include/_mingw_mac.h \
@@ -268,6 +282,8 @@ C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Source/map.c
 
 _deps/raylib-src/src/raylib.h:
 
+C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/cards.h:
+
 C:/msys64/ucrt64/include/_mingw.h:
 
 C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/tween.h:
@@ -326,6 +342,10 @@ C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/stdbool.h:
 
 C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/syslimits.h:
 
+C:/msys64/ucrt64/include/pthread_compat.h:
+
+C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Source/cards.c:
+
 C:/msys64/ucrt64/include/math.h:
 
 C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Source/combat.c:
@@ -334,17 +354,11 @@ C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/comb
 
 C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/deck.h:
 
-C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/database.h:
-
-C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Source/database.c:
-
 C:/msys64/ucrt64/include/_timeval.h:
 
 C:/msys64/ucrt64/include/time.h:
 
 C:/msys64/ucrt64/include/corecrt_wtime.h:
-
-C:/msys64/ucrt64/include/pthread_compat.h:
 
 C:/msys64/ucrt64/include/pthread_time.h:
 

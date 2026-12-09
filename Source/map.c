@@ -1,4 +1,5 @@
 #include "../Include/structs.h"
+#include "../Include/cards.h"
 #include "map.h"
 #include <stdlib.h>
 #include <time.h>
@@ -116,20 +117,6 @@ GameScreen mapTileScreen(MapTileType tileType) {
 // this is where we handle the shop and camp mechanics,
 // including card rarity rolls, purchases, and player choices
 
-// helper function to roll a card rarity based on Cyan's cascading table (5-star down to 1-star)
-static int roll_card_rarity(void) {
-    // 5 star check (1 in 4096 chance)
-    if ((rand() % 4096) == 0) return 5;
-    // 4 star check (1 in 1000 chance)
-    if ((rand() % 1000) == 0) return 4;
-    // 3 star check (1 in 500 chance)
-    if ((rand() % 500) == 0) return 3;
-    // 2 star check (1 in 250 chance)
-    if ((rand() % 250) == 0) return 2;
-    // default / 1 star check (1 in 100 chance)
-    return 1;
-}
-
 // handles the merchant shop where items are rolled by rarity and prices scale accordingly
 void handleShop(Deck *masterDeck, MC *mc) {
     // static counter so rerolls remember how many times we rolled (first 3 are free!)
@@ -138,18 +125,28 @@ void handleShop(Deck *masterDeck, MC *mc) {
     // figure out reroll cost based on Cyan's rules
     int rerollCost = (rerollCount < 3) ? 0 : 5; // costs 5 soul points after the first 3 free rolls
 
-    // rolls 2 random cards from the database to stock the shop inventory
+    (void)rerollCost;
+    (void)mc;
+
+    if (masterDeck->count <= 0) return;
+
     Card shopStock[2];
     for (int i = 0; i < 2; i++) {
-        int targetRarity = roll_card_rarity();
-        
-        // find a random card in database matching this rarity
-        int foundCard = 0;
-        while (!foundCard) {
-            // grab a fallback or matched card safely from master deck/database pool
-            shopStock[i] = masterDeck->card[rand() % masterDeck->count]; 
-            foundCard = 1;
+        const int targetRarity = rollCardRarity();
+        int candidates[MAX_DECK];
+        int candidateCount = 0;
+
+        for (int cardIndex = 0; cardIndex < masterDeck->count; cardIndex++) {
+            if (masterDeck->card[cardIndex].rarity == targetRarity) {
+                candidates[candidateCount++] = cardIndex;
+            }
         }
+        if (candidateCount == 0) {
+            for (int cardIndex = 0; cardIndex < masterDeck->count; cardIndex++) {
+                candidates[candidateCount++] = cardIndex;
+            }
+        }
+        shopStock[i] = masterDeck->card[candidates[rand() % candidateCount]];
     }
 
     // TODO in UI: Display shopStock[0] and shopStock[1], handle buying and rerolling here!

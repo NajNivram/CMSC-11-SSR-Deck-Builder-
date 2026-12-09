@@ -53,7 +53,7 @@ typedef struct {
     CardType type;
     int power;
     int rarity;
-    int is_once_per_encounter;
+    bool is_once_per_encounter;
     int is_active;
     int price;
 } Card;

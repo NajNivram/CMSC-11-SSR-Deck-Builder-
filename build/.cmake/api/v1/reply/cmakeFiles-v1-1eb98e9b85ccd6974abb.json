@@ -7,8 +7,8 @@
 			[
 				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/UI.h",
 				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/assets.h",
+				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/cards.h",
 				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/combat.h",
-				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/database.h",
 				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/deck.h",
 				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/map.h",
 				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/structs.h",
@@ -28,8 +28,8 @@
 			[
 				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/UI.c",
 				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/assets.c",
+				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/cards.c",
 				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/combat.c",
-				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/database.c",
 				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/deck.c",
 				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/main.c",
 				"C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/map.c",

@@ -339,6 +339,30 @@ Source/assets.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\build.make CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/assets.c.s
 .PHONY : Source/assets.c.s
 
+Source/cards.obj: Source/cards.c.obj
+.PHONY : Source/cards.obj
+
+# target to build an object file
+Source/cards.c.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\build.make CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/cards.c.obj
+.PHONY : Source/cards.c.obj
+
+Source/cards.i: Source/cards.c.i
+.PHONY : Source/cards.i
+
+# target to preprocess a source file
+Source/cards.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\build.make CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/cards.c.i
+.PHONY : Source/cards.c.i
+
+Source/cards.s: Source/cards.c.s
+.PHONY : Source/cards.s
+
+# target to generate assembly for a file
+Source/cards.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\build.make CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/cards.c.s
+.PHONY : Source/cards.c.s
+
 Source/combat.obj: Source/combat.c.obj
 .PHONY : Source/combat.obj
 
@@ -362,30 +386,6 @@ Source/combat.s: Source/combat.c.s
 Source/combat.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\build.make CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/combat.c.s
 .PHONY : Source/combat.c.s
-
-Source/database.obj: Source/database.c.obj
-.PHONY : Source/database.obj
-
-# target to build an object file
-Source/database.c.obj:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\build.make CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/database.c.obj
-.PHONY : Source/database.c.obj
-
-Source/database.i: Source/database.c.i
-.PHONY : Source/database.i
-
-# target to preprocess a source file
-Source/database.c.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\build.make CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/database.c.i
-.PHONY : Source/database.c.i
-
-Source/database.s: Source/database.c.s
-.PHONY : Source/database.s
-
-# target to generate assembly for a file
-Source/database.c.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\build.make CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/database.c.s
-.PHONY : Source/database.c.s
 
 Source/deck.obj: Source/deck.c.obj
 .PHONY : Source/deck.obj
@@ -510,12 +510,12 @@ help:
 	@echo ... Source/assets.obj
 	@echo ... Source/assets.i
 	@echo ... Source/assets.s
+	@echo ... Source/cards.obj
+	@echo ... Source/cards.i
+	@echo ... Source/cards.s
 	@echo ... Source/combat.obj
 	@echo ... Source/combat.i
 	@echo ... Source/combat.s
-	@echo ... Source/database.obj
-	@echo ... Source/database.i
-	@echo ... Source/database.s
 	@echo ... Source/deck.obj
 	@echo ... Source/deck.i
 	@echo ... Source/deck.s

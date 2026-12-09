@@ -2,15 +2,22 @@
 #define ASSETS_H
 
 #include <stdbool.h>
-#include "raylib.h"
+#include "structs.h"
 
-#define ENEMY_SPRITE_COUNT 5
+#define ENEMY_SPRITE_COUNT ENEMY_COUNT
 
 typedef struct {
+    Font rarityStarFont;
     Texture2D background;
     Texture2D logo;
     Texture2D spIcon;
-    Texture2D battleCardBackground;
+    Texture2D healthStatusBase;
+    Texture2D activeStatus;
+    Texture2D buffIcons;
+    Texture2D debuffIcons;
+    Texture2D battleCardBackgrounds[CARD_RARITY_COUNT];
+    Texture2D cardDescriptionBackgrounds[CARD_RARITY_COUNT];
+    Texture2D deckBackground;
     Texture2D battleArrowIcon;
     Texture2D hero;
     Texture2D enemySprites[ENEMY_SPRITE_COUNT];

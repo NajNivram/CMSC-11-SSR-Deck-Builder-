@@ -15,8 +15,8 @@ Heavy Blow,0,14,3,0,55
 Superguard,2,5,3,0,60
 Swift-Steps,2,0,3,0,40
 Awaken,2,5,3,1,70
-Forward Slash,0,7,2,0,25
-Deep-Cut,0,5,2,0,25
+Basic Slash,0,7,2,0,25
+Deep-Cut,0,2,2,0,25
 Double Attack,0,12,2,0,30
 Pressure Points,0,4,2,0,25
 Raise Attack,2,1,2,0,35

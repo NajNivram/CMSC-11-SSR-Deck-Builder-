@@ -390,7 +390,7 @@
 				1
 			],
 			"compileGroupIndex" : 0,
-			"path" : "Source/combat.c",
+			"path" : "Source/cards.c",
 			"sourceGroupIndex" : 0
 		},
 		{
@@ -400,7 +400,7 @@
 				1
 			],
 			"compileGroupIndex" : 0,
-			"path" : "Source/database.c",
+			"path" : "Source/combat.c",
 			"sourceGroupIndex" : 0
 		},
 		{
@@ -467,7 +467,7 @@
 			[
 				1
 			],
-			"path" : "Include/combat.h",
+			"path" : "Include/cards.h",
 			"sourceGroupIndex" : 1
 		},
 		{
@@ -476,7 +476,7 @@
 			[
 				1
 			],
-			"path" : "Include/database.h",
+			"path" : "Include/combat.h",
 			"sourceGroupIndex" : 1
 		},
 		{
