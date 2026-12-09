@@ -54,7 +54,7 @@ int main(void)
         LoadMusicStream("Assets/Audio/Climbing Cadenza.ogg"),
         LoadMusicStream("Assets/Audio/Moonlit Halls (Action).ogg"),
         LoadMusicStream("Assets/Audio/Moonlit Halls (Calm).ogg"),
-        LoadMusicStream("Assets/Audio/miniboss.wav")
+        LoadMusicStream("Assets/Audio/miniboss.ogg")
     };
 
     for (int i = 0; i < 4; i++) {
