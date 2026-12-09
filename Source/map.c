@@ -213,21 +213,169 @@ void resolveTileEvent(MapTileType tileType, MC *mc, Deck *masterDeck) {
     }
 }
 
-// handles mystery events that can replace intermediate tiles, offering choices and outcomes (like card trades or HP gambles)
-void triggerRandomEvent(int eventID, int choiceIndex, MC *mc, Deck *masterDeck) {
-    // switch case for different random event scenarios based on Cyan's design doc
-    switch (eventID) {
-        case 1:
-            // e.g., Strange Altar: trade 10 health for 20 soul points
-            if (choiceIndex == 1) {
-                mc->player.current_hp -= 10;
-                mc->sp += 20;
+static const RandomEvent kRandomEvents[] = {
+    {
+        .id = 1,
+        .title = "RNDENC 1: THE OBELISK",
+        .lines = {
+            "1. You come across a towering obelisk in the middle of the path.",
+            "2. Its surface is etched with strange symbols that seem to shift as you approach.",
+            "3. A faint hum vibrates through the ground.",
+            "4. You feel a strange pull toward it.",
+            "5. It looks old, weathered, and oddly inviting.",
+            "6. You wonder what happens if you mess with it.",
+            "7. As you turn away, you hear the sound of scratching rocks.",
+            "8. A low laugh echoes behind you before fading into the quiet."
+        },
+        .line_count = 8,
+        .initial_line_count = 6,
+        .choice_count = 3,
+        .choices = {
+            {
+                .label = "> Attack Blindly",
+                .primary = {
+                    .text = "The obelisk crumbles into harmless dust.",
+                    .hp_delta = 0,
+                    .sp_delta = 0,
+                    .next_encounter_debuff_type = 0,
+                    .next_encounter_debuff_stacks = 0,
+                    .next_encounter_debuff_duration = 0,
+                    .follow_up_start_line = -1
+                },
+                .has_roll = true,
+                .roll_chance_percent = 50,
+                .alternate = {
+                    .text = "The obelisk shatters, granting +25 Soul Points.",
+                    .hp_delta = 0,
+                    .sp_delta = 25,
+                    .next_encounter_debuff_type = 0,
+                    .next_encounter_debuff_stacks = 0,
+                    .next_encounter_debuff_duration = 0,
+                    .follow_up_start_line = -1
+                }
+            },
+            {
+                .label = "> Look back",
+                .primary = {
+                    .text = "Falling rock strikes you for -10 HP.",
+                    .hp_delta = -10,
+                    .sp_delta = 0,
+                    .next_encounter_debuff_type = 0,
+                    .next_encounter_debuff_stacks = 0,
+                    .next_encounter_debuff_duration = 0,
+                    .follow_up_start_line = -1
+                },
+                .has_roll = false,
+                .roll_chance_percent = 0,
+                .alternate = {0}
+            },
+            {
+                .label = "> Leave",
+                .primary = {
+                    .text = "A chill follows you as you step away (Fear 3 next encounter).",
+                    .hp_delta = 0,
+                    .sp_delta = 0,
+                    .next_encounter_debuff_type = 1,
+                    .next_encounter_debuff_stacks = 3,
+                    .next_encounter_debuff_duration = 3,
+                    .follow_up_start_line = 6
+                },
+                .has_roll = false,
+                .roll_chance_percent = 0,
+                .alternate = {0}
             }
-            break;
-            
-        default:
-            break;
+        }
     }
+};
+
+static PendingEncounterDebuff g_pending_encounter_debuff = {0};
+
+void clearPendingEncounterDebuff(void) {
+    g_pending_encounter_debuff = (PendingEncounterDebuff){0};
+}
+
+PendingEncounterDebuff peekPendingEncounterDebuff(void) {
+    return g_pending_encounter_debuff;
+}
+
+PendingEncounterDebuff consumePendingEncounterDebuff(void) {
+    PendingEncounterDebuff pending = g_pending_encounter_debuff;
+    g_pending_encounter_debuff = (PendingEncounterDebuff){0};
+    return pending;
+}
+
+int getRandomEventCount(void) {
+    return (int)(sizeof(kRandomEvents) / sizeof(kRandomEvents[0]));
+}
+
+const RandomEvent *getRandomEventById(int eventID) {
+    const int count = getRandomEventCount();
+    for (int i = 0; i < count; i++) {
+        if (kRandomEvents[i].id == eventID) {
+            return &kRandomEvents[i];
+        }
+    }
+    return NULL;
+}
+
+static void apply_single_outcome(const RandomEventOutcome *outcome, MC *mc,
+                                 int *out_line_start, int *out_line_count,
+                                 const char **out_result_text) {
+    if (outcome == NULL || mc == NULL) {
+        return;
+    }
+
+    mc->player.current_hp += outcome->hp_delta;
+    if (mc->player.current_hp < 0) {
+        mc->player.current_hp = 0;
+    } else if (mc->player.max_hp > 0 && mc->player.current_hp > mc->player.max_hp) {
+        mc->player.current_hp = mc->player.max_hp;
+    }
+
+    mc->sp += outcome->sp_delta;
+    if (mc->sp < 0) {
+        mc->sp = 0;
+    }
+
+    if (outcome->next_encounter_debuff_type != 0 && outcome->next_encounter_debuff_stacks > 0) {
+        g_pending_encounter_debuff.active = true;
+        g_pending_encounter_debuff.debuff_type = outcome->next_encounter_debuff_type;
+        g_pending_encounter_debuff.stacks = outcome->next_encounter_debuff_stacks;
+        g_pending_encounter_debuff.duration = outcome->next_encounter_debuff_duration;
+    }
+
+    if (out_result_text != NULL) {
+        *out_result_text = outcome->text;
+    }
+
+    if (out_line_start != NULL && out_line_count != NULL &&
+        outcome->follow_up_start_line >= 0) {
+        *out_line_start = outcome->follow_up_start_line;
+        *out_line_count = 2;
+    }
+}
+
+void applyRandomEventChoice(int eventID, int choiceIndex, MC *mc, Deck *masterDeck,
+                            int *out_line_start, int *out_line_count,
+                            const char **out_result_text) {
+    (void)masterDeck;
+    const RandomEvent *event = getRandomEventById(eventID);
+    if (event == NULL || mc == NULL || choiceIndex < 0 || choiceIndex >= event->choice_count) {
+        return;
+    }
+
+    const RandomEventChoice *choice = &event->choices[choiceIndex];
+    const RandomEventOutcome *chosen = &choice->primary;
+
+    if (choice->has_roll && (rand() % 100) >= choice->roll_chance_percent) {
+        chosen = &choice->alternate;
+    }
+
+    apply_single_outcome(chosen, mc, out_line_start, out_line_count, out_result_text);
+}
+
+void triggerRandomEvent(int eventID, int choiceIndex, MC *mc, Deck *masterDeck) {
+    applyRandomEventChoice(eventID, choiceIndex, mc, masterDeck, NULL, NULL, NULL);
 }
 
 // handles moving from one completed area to the next after defeating the area boss
