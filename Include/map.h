@@ -39,6 +39,11 @@ void resolveTileEvent(MapTileType tileType, MC *mc, Deck *masterDeck);
 /* handles merchant transactions (purchasing new cards or purging cards) */
 void handleShop(Deck *masterDeck, MC *mc);
 
+/* camp backend helpers: exile a card permanently, spend SP to heal, or check deck-limit exit */
+bool exileCardFromMasterDeck(Deck *masterDeck, int cardIndex);
+bool campHealWithSP(MC *mc, int spCost, int healAmount);
+bool canLeaveCamp(const Deck *masterDeck, int areaDeckLimit);
+
 /* handles camp choices: delete card, heal, or leave */
 void handleCamp(Deck *masterDeck, MC *mc, int areaDeckLimit);
 
