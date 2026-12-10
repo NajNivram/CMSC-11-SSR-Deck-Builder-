@@ -7,10 +7,8 @@ set(CMAKE_DEPENDS_GENERATOR "MinGW Makefiles")
 # The top level Makefile was generated from the following files:
 set(CMAKE_MAKEFILE_DEPENDS
   "CMakeCache.txt"
-  "C:/Program Files/CMake/share/cmake-4.5/Modules/CMakeDetermineSystem.cmake"
   "C:/Program Files/CMake/share/cmake-4.5/Modules/CMakeGenericSystem.cmake"
   "C:/Program Files/CMake/share/cmake-4.5/Modules/CMakeInitializeConfigs.cmake"
-  "C:/Program Files/CMake/share/cmake-4.5/Modules/CMakeSystem.cmake.in"
   "C:/Program Files/CMake/share/cmake-4.5/Modules/CMakeSystemSpecificInformation.cmake"
   "C:/Program Files/CMake/share/cmake-4.5/Modules/CMakeSystemSpecificInitialize.cmake"
   "C:/Program Files/CMake/share/cmake-4.5/Modules/ExternalProject.cmake"
@@ -38,7 +36,6 @@ set(CMAKE_MAKEFILE_OUTPUTS
 
 # Byproducts of CMake generate step:
 set(CMAKE_MAKEFILE_PRODUCTS
-  "CMakeFiles/4.5.0/CMakeSystem.cmake"
   "sdl3-populate-prefix/tmp/sdl3-populate-mkdirs.cmake"
   "sdl3-populate-prefix/tmp/sdl3-populate-gitclone.cmake"
   "sdl3-populate-prefix/src/sdl3-populate-stamp/sdl3-populate-gitinfo.txt"

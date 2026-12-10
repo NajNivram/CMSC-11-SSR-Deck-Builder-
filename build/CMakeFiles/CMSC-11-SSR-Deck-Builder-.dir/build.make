@@ -179,11 +179,26 @@ CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/map.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/map.c.s"
 	C:\msys64\ucrt64\bin\cc.exe $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\Source\map.c" -o CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\Source\map.c.s
 
+CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/special_tiles.c.obj: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/flags.make
+CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/special_tiles.c.obj: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/includes_C.rsp
+CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/special_tiles.c.obj: C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Source/special_tiles.c
+CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/special_tiles.c.obj: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\build\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_8) "Building C object CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/special_tiles.c.obj"
+	C:\msys64\ucrt64\bin\cc.exe $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/special_tiles.c.obj -MF CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\Source\special_tiles.c.obj.d -o CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\Source\special_tiles.c.obj -c "C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\Source\special_tiles.c"
+
+CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/special_tiles.c.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/special_tiles.c.i"
+	C:\msys64\ucrt64\bin\cc.exe $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E "C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\Source\special_tiles.c" > CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\Source\special_tiles.c.i
+
+CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/special_tiles.c.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/special_tiles.c.s"
+	C:\msys64\ucrt64\bin\cc.exe $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\Source\special_tiles.c" -o CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\Source\special_tiles.c.s
+
 CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/tween.c.obj: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/flags.make
 CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/tween.c.obj: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/includes_C.rsp
 CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/tween.c.obj: C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Source/tween.c
 CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/tween.c.obj: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\build\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_8) "Building C object CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/tween.c.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\build\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_9) "Building C object CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/tween.c.obj"
 	C:\msys64\ucrt64\bin\cc.exe $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/tween.c.obj -MF CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\Source\tween.c.obj.d -o CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\Source\tween.c.obj -c "C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\Source\tween.c"
 
 CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/tween.c.i: cmake_force
@@ -203,6 +218,7 @@ CMSC__11__SSR__Deck__Builder___OBJECTS = \
 "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/deck.c.obj" \
 "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/main.c.obj" \
 "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/map.c.obj" \
+"CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/special_tiles.c.obj" \
 "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/tween.c.obj"
 
 # External object files for target CMSC-11-SSR-Deck-Builder-
@@ -215,6 +231,7 @@ CMSC-11-SSR-Deck-Builder-.exe: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/c
 CMSC-11-SSR-Deck-Builder-.exe: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/deck.c.obj
 CMSC-11-SSR-Deck-Builder-.exe: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/main.c.obj
 CMSC-11-SSR-Deck-Builder-.exe: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/map.c.obj
+CMSC-11-SSR-Deck-Builder-.exe: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/special_tiles.c.obj
 CMSC-11-SSR-Deck-Builder-.exe: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/tween.c.obj
 CMSC-11-SSR-Deck-Builder-.exe: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/build.make
 CMSC-11-SSR-Deck-Builder-.exe: _deps/raylib-build/raylib/libraylib.a
@@ -222,7 +239,7 @@ CMSC-11-SSR-Deck-Builder-.exe: _deps/sdl3-build/libSDL3.a
 CMSC-11-SSR-Deck-Builder-.exe: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/linkLibs.rsp
 CMSC-11-SSR-Deck-Builder-.exe: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/objects1.rsp
 CMSC-11-SSR-Deck-Builder-.exe: CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\build\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_9) "Linking C executable CMSC-11-SSR-Deck-Builder-.exe"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="C:\Users\jadeo\Documents\C\Final Project\CMSC-11-SSR-Deck-Builder-\build\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_10) "Linking C executable CMSC-11-SSR-Deck-Builder-.exe"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\link.txt --verbose=$(VERBOSE)
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold "Copying Assets folder..."
 	"C:\Program Files\CMake\bin\cmake.exe" -E copy_directory "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Assets" "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/build/Assets"

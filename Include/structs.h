@@ -14,6 +14,8 @@
 #define MAX_DECK 30
 #define MAX_NAME 32
 #define CARD_RARITY_COUNT 5
+#define MAX_DATABASE_CARDS 500
+#define SHOP_OFFER_COUNT 3
 
 // screen
 typedef enum {
@@ -27,6 +29,28 @@ typedef enum {
     SCREEN_EVENT,
     SCREEN_MAP
 } GameScreen;
+
+typedef enum {
+    MC_SPRITE_IDLE,
+    MC_SPRITE_EFFECT,
+    MC_SPRITE_ATTACK,
+    MC_SPRITE_DAMAGED
+} MCSpritePose;
+
+typedef enum {
+    EVENT_OBELISK_OPENING,
+    EVENT_OBELISK_TURN_AWAY,
+    EVENT_OBELISK_REVEAL,
+    EVENT_OBELISK_ATTACK_DUST,
+    EVENT_OBELISK_ATTACK_SP,
+    EVENT_OBELISK_LOOK_BACK,
+    EVENT_OBELISK_LEAVE_FEAR,
+    EVENT_VINES_OPENING,
+    EVENT_VINES_CHOICES,
+    EVENT_VINES_POISONED,
+    EVENT_VINES_FIRE,
+    EVENT_VINES_CUT
+} RandomEventStage;
 
 // the 3 types of cards
 typedef enum {
@@ -112,7 +136,7 @@ If your health is lower than your enemy’s Gain 5 additional damage to all atta
 
 2 STAR CARDS
 
-Basic Slash
+Upwards Slash
 Replenishable
 Deal 7 Damage, if this attack breaks the enemy’s shield, deal 3 stacks of Bleeding.
 
@@ -360,12 +384,19 @@ typedef enum {
     ENEMY_COUNT
 } EnemyID;
 
+typedef enum {
+    ENEMY_SPRITE_IDLE,
+    ENEMY_SPRITE_ATTACK,
+    ENEMY_SPRITE_DAMAGED,
+    ENEMY_SPRITE_POSE_COUNT
+} EnemySpritePose;
+
 typedef struct {
     EnemyID id;
     const char *name;
     int min_hp;
     int max_hp;
-    Rectangle sprite_source;
+    Rectangle sprite_sources[ENEMY_SPRITE_POSE_COUNT];
     float display_height;
 } EnemyDefinition;
 
@@ -409,6 +440,7 @@ typedef struct {
 typedef struct {
     Fighter player;
     int sp;
+    DebuffEffect nextEncounterDebuff;
 } MC;
 
 // this struct represents card collections
@@ -442,5 +474,19 @@ typedef struct {
     bool magpie_draw_next_round;
     bool weaken_next_enemy_cards;
 } Battle;
+
+typedef struct {
+    int shopOfferIndices[SHOP_OFFER_COUNT];
+    bool shopOfferPurchased[SHOP_OFFER_COUNT];
+    bool shopCardPurchased[MAX_DATABASE_CARDS];
+    bool shopOffersInitialized;
+    int shopRefreshCount;
+    int shopkeeperExpression;
+    char shopMessage[96];
+    char shopDialogue[96];
+    int campSelectedCard;
+    char campStatusMsg[128];
+    RandomEventStage randomEventStage;
+} SpecialTilesState;
 
 #endif

@@ -16,6 +16,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/main.c.obj.d"
   "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/map.c.obj"
   "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/map.c.obj.d"
+  "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/special_tiles.c.obj"
+  "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/special_tiles.c.obj.d"
   "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/tween.c.obj"
   "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/tween.c.obj.d"
   "libCMSC-11-SSR-Deck-Builder-.dll.a"

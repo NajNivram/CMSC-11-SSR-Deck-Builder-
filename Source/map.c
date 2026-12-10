@@ -1,8 +1,6 @@
 #include "../Include/structs.h"
-#include "../Include/cards.h"
 #include "map.h"
 #include <stdlib.h>
-#include <time.h>
 
 // starting here this handles map generation and navigation(like player movement and many more)
 
@@ -61,13 +59,13 @@ void completeCurrentTile(MapTileType tileType, MC *mc, const MapStep areaMap[],
     switch (tileType) {
         case MAP_TILE_COMBAT:
         case MAP_TILE_ELITE:
-            mc->sp += 200;
+            mc->sp += 100;
             break;
         case MAP_TILE_MINIBOSS:
-            mc->sp += 600;
+            mc->sp += 300;
             break;
         case MAP_TILE_BOSS:
-            mc->sp += 1000;
+            mc->sp += 500;
             break;
         default:
             break;
@@ -115,120 +113,6 @@ GameScreen mapTileScreen(MapTileType tileType) {
             return SCREEN_EVENT;
         default:
             return SCREEN_MAP;
-    }
-}
-
-// STARTING DOWN HERE THIS HANDLES THE SHOP AND CAMP MECHANICS and all that good stuff
-// this is where we handle the shop and camp mechanics,
-// including card rarity rolls, purchases, and player choices
-
-// handles the merchant shop where items are rolled by rarity and prices scale accordingly
-void handleShop(Deck *masterDeck, MC *mc) {
-    // static counter so rerolls remember how many times we rolled (first 3 are free!)
-    static int rerollCount = 0;
-    
-    // figure out reroll cost based on Cyan's rules
-    int rerollCost = (rerollCount < 3) ? 0 : 5; // costs 5 soul points after the first 3 free rolls
-
-    (void)rerollCost;
-    (void)mc;
-
-    if (masterDeck->count <= 0) return;
-
-    Card shopStock[2];
-    for (int i = 0; i < 2; i++) {
-        const int targetRarity = rollCardRarity();
-        int candidates[MAX_DECK];
-        int candidateCount = 0;
-
-        for (int cardIndex = 0; cardIndex < masterDeck->count; cardIndex++) {
-            if (masterDeck->card[cardIndex].rarity == targetRarity) {
-                candidates[candidateCount++] = cardIndex;
-            }
-        }
-        if (candidateCount == 0) {
-            for (int cardIndex = 0; cardIndex < masterDeck->count; cardIndex++) {
-                candidates[candidateCount++] = cardIndex;
-            }
-        }
-        shopStock[i] = masterDeck->card[candidates[rand() % candidateCount]];
-    }
-
-    // TODO in UI: Display shopStock[0] and shopStock[1], handle buying and rerolling here!
-}
-
-// handles camp choices: exile cards, heal, or leave (guarded strictly by the area deck limit)
-void handleCamp(Deck *masterDeck, MC *mc, int areaDeckLimit) {
-    int inCamp = 1;
-
-    while (inCamp) {
-        // player gets 3 options at camp: exile cards, heal, or leave
-        
-        // option 1: exile cards (permanently remove card from masterDeck, gain soul points)
-        
-        // option 2: heal (pay mc->sp to restore mc->player.current_hp up to max_hp)
-        
-        // option 3: leave (this has Jade's strict guardrail!)
-        // you can ONLY leave if your deck count is under or equal to the area limit
-        if (masterDeck->count <= areaDeckLimit) {
-            inCamp = 0; // successfully exit camp loop
-        } else {
-            // block leaving until cards are pruned!
-            // printf("Deck size (%d) exceeds area limit (%d)! Exile cards before leaving.\n", 
-            //        masterDeck->count, areaDeckLimit);
-            break; // breaking for safety in backend stub
-        }
-    }
-}
-
-// TILE ROUTING BS AND EVENT HANDLING:
-// in seriousness this is where we route the player to the 
-// correct game subsystem based on the tile type they landed on,
-// and handle random events that can occur in the game
-
-// routes the player to the correct game subsystem depending on the tile type they landed on
-void resolveTileEvent(MapTileType tileType, MC *mc, Deck *masterDeck) {
-    switch (tileType) {
-        case MAP_TILE_COMBAT:
-        case MAP_TILE_ELITE:
-        case MAP_TILE_MINIBOSS:
-        case MAP_TILE_BOSS:
-            // combat tiles trigger battle encounters (managed via combat.c)
-            break;
-            
-        case MAP_TILE_SHOP:
-            handleShop(masterDeck, mc);
-            break;
-            
-        case MAP_TILE_CAMP:
-            // area deck limit set to 20 for backend safety
-            handleCamp(masterDeck, mc, 20);
-            break;
-            
-        case MAP_TILE_EVENT:
-            // triggers random mystery events (placeholder event 1, choice 1)
-            triggerRandomEvent(1, 1, mc, masterDeck);
-            break;
-            
-        default:
-            break;
-    }
-}
-
-// handles mystery events that can replace intermediate tiles, offering choices and outcomes (like card trades or HP gambles)
-void triggerRandomEvent(int eventID, int choiceIndex, MC *mc, Deck *masterDeck) {
-    // switch case for different random event scenarios based on Cyan's design doc
-    switch (eventID) {
-        case 1:
-            // e.g., Strange Altar: trade 10 health for 40 soul points
-            if (choiceIndex == 1) {
-                mc->player.current_hp -= 10;
-                mc->sp += 40;
-            }
-            break;
-            
-        default:
-            break;
     }
 }
 

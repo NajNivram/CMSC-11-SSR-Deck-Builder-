@@ -170,6 +170,7 @@ CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/main.c.obj: C:/Users/jadeo/Docum
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/combat.h \
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/deck.h \
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/map.h \
+  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/special_tiles.h \
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/structs.h \
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/tween.h \
   C:/msys64/ucrt64/include/_mingw.h \
@@ -209,14 +210,12 @@ CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/map.c.obj: C:/Users/jadeo/Docume
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/map.h \
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/structs.h \
   _deps/raylib-src/src/raylib.h \
-  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/cards.h \
   C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/structs.h \
   C:/msys64/ucrt64/include/_mingw.h \
   C:/msys64/ucrt64/include/_mingw_mac.h \
   C:/msys64/ucrt64/include/_mingw_off_t.h \
   C:/msys64/ucrt64/include/_mingw_secapi.h \
   C:/msys64/ucrt64/include/_mingw_stdarg.h \
-  C:/msys64/ucrt64/include/_timeval.h \
   C:/msys64/ucrt64/include/corecrt.h \
   C:/msys64/ucrt64/include/corecrt_malloc.h \
   C:/msys64/ucrt64/include/corecrt_memory.h \
@@ -224,19 +223,49 @@ CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/map.c.obj: C:/Users/jadeo/Docume
   C:/msys64/ucrt64/include/corecrt_wstdio.h \
   C:/msys64/ucrt64/include/corecrt_wstdlib.h \
   C:/msys64/ucrt64/include/corecrt_wstring.h \
-  C:/msys64/ucrt64/include/corecrt_wtime.h \
   C:/msys64/ucrt64/include/crtdefs.h \
   C:/msys64/ucrt64/include/errno.h \
   C:/msys64/ucrt64/include/limits.h \
   C:/msys64/ucrt64/include/malloc.h \
-  C:/msys64/ucrt64/include/pthread_compat.h \
-  C:/msys64/ucrt64/include/pthread_time.h \
   C:/msys64/ucrt64/include/stdarg.h \
   C:/msys64/ucrt64/include/stdio.h \
   C:/msys64/ucrt64/include/stdlib.h \
   C:/msys64/ucrt64/include/string.h \
-  C:/msys64/ucrt64/include/sys/timeb.h \
-  C:/msys64/ucrt64/include/time.h \
+  C:/msys64/ucrt64/include/vadefs.h \
+  C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/limits.h \
+  C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/mm_malloc.h \
+  C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/stdarg.h \
+  C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/stdbool.h \
+  C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/syslimits.h
+
+CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/special_tiles.c.obj: C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Source/special_tiles.c \
+  _deps/raylib-src/src/raylib.h \
+  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/UI.h \
+  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/assets.h \
+  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/cards.h \
+  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/map.h \
+  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/special_tiles.h \
+  C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/structs.h \
+  C:/msys64/ucrt64/include/_mingw.h \
+  C:/msys64/ucrt64/include/_mingw_mac.h \
+  C:/msys64/ucrt64/include/_mingw_off_t.h \
+  C:/msys64/ucrt64/include/_mingw_secapi.h \
+  C:/msys64/ucrt64/include/_mingw_stdarg.h \
+  C:/msys64/ucrt64/include/corecrt.h \
+  C:/msys64/ucrt64/include/corecrt_malloc.h \
+  C:/msys64/ucrt64/include/corecrt_memory.h \
+  C:/msys64/ucrt64/include/corecrt_stdio_config.h \
+  C:/msys64/ucrt64/include/corecrt_wstdio.h \
+  C:/msys64/ucrt64/include/corecrt_wstdlib.h \
+  C:/msys64/ucrt64/include/corecrt_wstring.h \
+  C:/msys64/ucrt64/include/crtdefs.h \
+  C:/msys64/ucrt64/include/errno.h \
+  C:/msys64/ucrt64/include/limits.h \
+  C:/msys64/ucrt64/include/malloc.h \
+  C:/msys64/ucrt64/include/stdarg.h \
+  C:/msys64/ucrt64/include/stdio.h \
+  C:/msys64/ucrt64/include/stdlib.h \
+  C:/msys64/ucrt64/include/string.h \
   C:/msys64/ucrt64/include/vadefs.h \
   C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/limits.h \
   C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/mm_malloc.h \
@@ -354,7 +383,11 @@ C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/comb
 
 C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/deck.h:
 
+C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Include/special_tiles.h:
+
 C:/msys64/ucrt64/include/_timeval.h:
+
+C:/Users/jadeo/Documents/C/Final\ Project/CMSC-11-SSR-Deck-Builder-/Source/special_tiles.c:
 
 C:/msys64/ucrt64/include/time.h:
 

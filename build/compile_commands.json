@@ -43,6 +43,12 @@
 },
 {
   "directory": "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/build",
+  "command": "C:\\msys64\\ucrt64\\bin\\cc.exe -DGRAPHICS_API_OPENGL_33 -DPLATFORM_DESKTOP @CMakeFiles\\CMSC-11-SSR-Deck-Builder-.dir\\includes_C.rsp -std=c99 -o CMakeFiles\\CMSC-11-SSR-Deck-Builder-.dir\\Source\\special_tiles.c.obj -c \"C:\\Users\\jadeo\\Documents\\C\\Final Project\\CMSC-11-SSR-Deck-Builder-\\Source\\special_tiles.c\"",
+  "file": "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/special_tiles.c",
+  "output": "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/special_tiles.c.obj"
+},
+{
+  "directory": "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/build",
   "command": "C:\\msys64\\ucrt64\\bin\\cc.exe -DGRAPHICS_API_OPENGL_33 -DPLATFORM_DESKTOP @CMakeFiles\\CMSC-11-SSR-Deck-Builder-.dir\\includes_C.rsp -std=c99 -o CMakeFiles\\CMSC-11-SSR-Deck-Builder-.dir\\Source\\tween.c.obj -c \"C:\\Users\\jadeo\\Documents\\C\\Final Project\\CMSC-11-SSR-Deck-Builder-\\Source\\tween.c\"",
   "file": "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/tween.c",
   "output": "CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/tween.c.obj"

@@ -7,10 +7,8 @@
 #include "../Include/combat.h"
 #include "../Include/deck.h"
 #include "../Include/map.h"
+#include "../Include/special_tiles.h"
 #include <time.h>
-
-#define SHOP_OFFER_COUNT 3
-#define SHOP_REFRESH_COST 5
 
 // added by marvinn 12/09/26 20:00pm
 // this function switches the music track to the next one, stopping the current track if it's playing
@@ -32,42 +30,6 @@ static void switch_music_track(Music tracks[], int *activeTrack, int nextTrack)
     if (*activeTrack >= 0 && IsMusicValid(tracks[*activeTrack])) {
         PlayMusicStream(tracks[*activeTrack]);
     }
-}
-
-static int randomizeShopOffers(int cardDatabaseCount,
-                                const bool purchasedCards[MAX_DATABASE_CARDS],
-                                int offerIndices[SHOP_OFFER_COUNT],
-                                bool offerPurchased[SHOP_OFFER_COUNT])
-{
-    int availableIndices[MAX_DATABASE_CARDS];
-    int databaseCount = cardDatabaseCount;
-    if (databaseCount > MAX_DATABASE_CARDS) {
-        databaseCount = MAX_DATABASE_CARDS;
-    }
-    if (databaseCount < 0) {
-        databaseCount = 0;
-    }
-    int availableCount = 0;
-    for (int i = 0; i < databaseCount; i++) {
-        if (!purchasedCards[i]) {
-            availableIndices[availableCount++] = i;
-        }
-    }
-    int offerCount = 0;
-    for (int i = 0; i < SHOP_OFFER_COUNT; i++) {
-        offerIndices[i] = -1;
-        offerPurchased[i] = false;
-        if (availableCount == 0) {
-            continue;
-        }
-
-        const int chosen = rand() % availableCount;
-        offerIndices[i] = availableIndices[chosen];
-        availableIndices[chosen] = availableIndices[availableCount - 1];
-        availableCount--;
-        offerCount++;
-    }
-    return offerCount;
 }
 
 // this is the main function that initializes the window and loads the card database
@@ -123,6 +85,7 @@ int main(void)
     strcpy(mc.player.name, "guy");
     mc.player.max_hp = 65;
     mc.player.current_hp = 65;
+    mc.sp = 100;
 
     //buttons
     Rectangle PlayBtn = { 1000, 450, 200, 60 };
@@ -145,7 +108,13 @@ int main(void)
     const Rectangle squareTileSource = {0.0f, 0.0f, 320.0f, 320.0f};
     const Rectangle panelTileSource = {0.0f, 330.0f, 320.0f, 710.0f};
     const Rectangle currentLocationIconSource = {3.0f, 13.0f, 253.0f, 252.0f};
-    const Rectangle heroSource = {181.0f, 98.0f, 576.0f, 505.0f};
+    const Rectangle heroFrames[] = {
+        {181.0f, 98.0f, 576.0f, 505.0f},
+        {181.0f, 706.0f, 576.0f, 507.0f},
+        {5.0f, 1234.0f, 1349.0f, 591.0f},
+        {154.0f, 1931.0f, 588.0f, 501.0f}
+    };
+    const Rectangle heroSource = heroFrames[MC_SPRITE_IDLE];
     int starterOfferIndices[3] = {-1, -1, -1};
 
     const float heroScale = 0.4f;
@@ -177,18 +146,37 @@ int main(void)
     bool isResolvingTurn = false;
     int nextBattleSlot = 0;
     int activeResolutionSlot = -1;
+    MCSpritePose mcSpritePose = MC_SPRITE_IDLE;
+    EnemySpritePose enemySpritePose = ENEMY_SPRITE_IDLE;
     double lastSlotActivationTime = 0.0;
     int rewardOfferIndices[2] = {-1, -1};
-    int shopOfferIndices[SHOP_OFFER_COUNT] = {-1, -1, -1};
-    bool shopOfferPurchased[SHOP_OFFER_COUNT] = {false, false, false};
-    bool shopCardPurchased[MAX_DATABASE_CARDS] = {false};
-    bool shopOffersInitialized = false;
-    int shopRefreshCount = 0;
-    int shopkeeperExpression = 0;
-    char shopMessage[96] = "Choose a card to buy.";
-    char shopDialogue[96] = "Hover over a card to view its description.";
+    SpecialTilesState specialTilesState = {0};
+    specialTilesState.randomEventStage = EVENT_OBELISK_OPENING;
+    snprintf(specialTilesState.shopMessage,
+             sizeof(specialTilesState.shopMessage), "Choose a card to buy.");
+    snprintf(specialTilesState.shopDialogue,
+             sizeof(specialTilesState.shopDialogue),
+             "Hover over a card to view its description.");
+    snprintf(specialTilesState.campStatusMsg,
+             sizeof(specialTilesState.campStatusMsg),
+             "Rest by the fire. Choose an action.");
 
     GameScreen currentScreen = SCREEN_MENU;
+    SpecialTilesContext specialTilesContext = {
+        .assets = &assets,
+        .screenWidth = screenWidth,
+        .screenHeight = screenHeight,
+        .cardDatabase = cardDatabase,
+        .cardDatabaseCount = cardDatabaseCount,
+        .mc = &mc,
+        .playerMasterDeck = &playerMasterDeck,
+        .state = &specialTilesState,
+        .areaMap = areaMap,
+        .selectedMapTile = &selectedMapTile,
+        .mapProgression = &mapProgression,
+        .mapLane = &mapLane,
+        .currentScreen = &currentScreen
+    };
     
     // this is the main game loop that continues until the window is closed
     while (!WindowShouldClose())
@@ -475,7 +463,19 @@ int main(void)
                     currentMapLane = 0;
                     selectedMapTile = areaMap[i].top;
                     currentScreen = mapTileScreen(selectedMapTile);
+                    if (currentScreen == SCREEN_CAMP) {
+                        specialTilesState.campSelectedCard = 0;
+                        snprintf(specialTilesState.campStatusMsg,
+                                 sizeof(specialTilesState.campStatusMsg),
+                                 "Rest by the fire. Choose an action.");
+                    } else if (currentScreen == SCREEN_EVENT) {
+                        specialTilesState.randomEventStage =
+                            rand() % 2 == 0 ? EVENT_OBELISK_OPENING
+                                            : EVENT_VINES_OPENING;
+                    }
                     if (currentScreen == SCREEN_BATTLE) {
+                        mcSpritePose = MC_SPRITE_IDLE;
+                        enemySpritePose = ENEMY_SPRITE_IDLE;
                         currentEnemy = choose_enemy_for_tile(selectedMapTile);
                         initialize_enemy(&enemy, currentEnemy);
                         initializeBattle(&battle, &mc, &playerMasterDeck,
@@ -491,7 +491,19 @@ int main(void)
                     currentMapLane = 1;
                     selectedMapTile = areaMap[i].bottom;
                     currentScreen = mapTileScreen(selectedMapTile);
+                    if (currentScreen == SCREEN_CAMP) {
+                        specialTilesState.campSelectedCard = 0;
+                        snprintf(specialTilesState.campStatusMsg,
+                                 sizeof(specialTilesState.campStatusMsg),
+                                 "Rest by the fire. Choose an action.");
+                    } else if (currentScreen == SCREEN_EVENT) {
+                        specialTilesState.randomEventStage =
+                            rand() % 2 == 0 ? EVENT_OBELISK_OPENING
+                                            : EVENT_VINES_OPENING;
+                    }
                     if (currentScreen == SCREEN_BATTLE) {
+                        mcSpritePose = MC_SPRITE_IDLE;
+                        enemySpritePose = ENEMY_SPRITE_IDLE;
                         currentEnemy = choose_enemy_for_tile(selectedMapTile);
                         initialize_enemy(&enemy, currentEnemy);
                         initializeBattle(&battle, &mc, &playerMasterDeck,
@@ -523,7 +535,19 @@ int main(void)
                     currentMapLane = -1;
                     selectedMapTile = areaMap[i].top;
                     currentScreen = mapTileScreen(selectedMapTile);
+                    if (currentScreen == SCREEN_CAMP) {
+                        specialTilesState.campSelectedCard = 0;
+                        snprintf(specialTilesState.campStatusMsg,
+                                 sizeof(specialTilesState.campStatusMsg),
+                                 "Rest by the fire. Choose an action.");
+                    } else if (currentScreen == SCREEN_EVENT) {
+                        specialTilesState.randomEventStage =
+                            rand() % 2 == 0 ? EVENT_OBELISK_OPENING
+                                            : EVENT_VINES_OPENING;
+                    }
                     if (currentScreen == SCREEN_BATTLE) {
+                        mcSpritePose = MC_SPRITE_IDLE;
+                        enemySpritePose = ENEMY_SPRITE_IDLE;
                         currentEnemy = choose_enemy_for_tile(selectedMapTile);
                         initialize_enemy(&enemy, currentEnemy);
                         initializeBattle(&battle, &mc, &playerMasterDeck,
@@ -553,8 +577,25 @@ int main(void)
         if (isResolvingTurn &&
             currentTime - lastSlotActivationTime >= 0.5) {
             lastSlotActivationTime = currentTime;
+            const int playerHpBeforeResolution = mc.player.current_hp;
+            const int enemyHpBeforeResolution = battle.enemy.current_hp;
             if (nextBattleSlot < BOARD_SLOTS) {
                 activeResolutionSlot = nextBattleSlot;
+                const Card *resolvingCard =
+                    &battle.player_slots[nextBattleSlot];
+                const Card *resolvingEnemyCard =
+                    &battle.enemy_slots[nextBattleSlot];
+                enemySpritePose = resolvingEnemyCard->is_active
+                                      ? ENEMY_SPRITE_ATTACK
+                                      : ENEMY_SPRITE_IDLE;
+                if (resolvingCard->is_active &&
+                    resolvingCard->type == CARD_ATTACK) {
+                    mcSpritePose = MC_SPRITE_ATTACK;
+                } else if (resolvingCard->is_active) {
+                    mcSpritePose = MC_SPRITE_EFFECT;
+                } else {
+                    mcSpritePose = MC_SPRITE_IDLE;
+                }
                 resolvePlayerCardSlot(&battle, nextBattleSlot);
                 resolveEnemyCardSlot(&battle, nextBattleSlot);
                 nextBattleSlot++;
@@ -562,6 +603,14 @@ int main(void)
                 advanceRound(&battle);
                 isResolvingTurn = false;
                 activeResolutionSlot = -1;
+                mcSpritePose = MC_SPRITE_IDLE;
+                enemySpritePose = ENEMY_SPRITE_IDLE;
+            }
+            if (mc.player.current_hp < playerHpBeforeResolution) {
+                mcSpritePose = MC_SPRITE_DAMAGED;
+            }
+            if (battle.enemy.current_hp < enemyHpBeforeResolution) {
+                enemySpritePose = ENEMY_SPRITE_DAMAGED;
             }
 
             handle_battle_result(checkBattleEnd(&battle), selectedMapTile, &mc,
@@ -597,15 +646,25 @@ int main(void)
                          TextFormat("TURN %d", battle.round_number), 24, WHITE);
         const Rectangle playerHealthBar = {16.0f, 24.0f, 400.0f, 44.0f};
         const Rectangle enemyHealthBar = {864.0f, 24.0f, 400.0f, 44.0f};
-        Rectangle battleHeroBounds = heroBounds;
-        battleHeroBounds.x = playerHealthBar.x +
-                            (playerHealthBar.width - battleHeroBounds.width) / 2.0f;
-        DrawTexturePro(assets.hero, heroSource, battleHeroBounds,
+        const Rectangle battleHeroSource = heroFrames[mcSpritePose];
+        Rectangle battleHeroBounds = {
+            playerHealthBar.x +
+                (playerHealthBar.width - battleHeroSource.width * heroScale) /
+                    2.0f,
+            heroBottomY - battleHeroSource.height * heroScale,
+            battleHeroSource.width * heroScale,
+            battleHeroSource.height * heroScale
+        };
+        if (mcSpritePose == MC_SPRITE_ATTACK) {
+            battleHeroBounds.x = playerHealthBar.x;
+        }
+        DrawTexturePro(assets.hero, battleHeroSource, battleHeroBounds,
                        (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
 
         if (currentEnemy < ENEMY_COUNT) {
             const EnemyDefinition *definition = &enemyDefinitions[currentEnemy];
-            const Rectangle enemySource = definition->sprite_source;
+            const Rectangle enemySource =
+                definition->sprite_sources[enemySpritePose];
             const float enemyScale = definition->display_height / enemySource.height;
             const float enemyWidth = enemySource.width * enemyScale;
             const float enemyHeight = enemySource.height * enemyScale;
@@ -908,6 +967,8 @@ int main(void)
             if (DrawButton(retryButton, "Retry Battle", 24, DARKGRAY, GRAY,
                            LIGHTGRAY, WHITE)) {
                 mc.player.current_hp = mc.player.max_hp;
+                mcSpritePose = MC_SPRITE_IDLE;
+                enemySpritePose = ENEMY_SPRITE_IDLE;
                 initializeBattle(&battle, &mc, &playerMasterDeck,
                                  enemy, currentEnemy);
                 battleLost = false;
@@ -920,201 +981,26 @@ int main(void)
         DrawSoulPointCounter(assets.spIcon, mc.sp,
                              (Rectangle){(float)posX, (float)posY,
                                          (float)rectWidth, (float)rectHeight});
+        DrawStatusTooltips(playerHealthBar, &mc.player, false);
+        if (battle.enemy.max_hp > 0) {
+            DrawStatusTooltips(enemyHealthBar, &battle.enemy, true);
+        }
         EndDrawing();
     }
 
     else if (currentScreen == SCREEN_SHOP) {
-        if (!shopOffersInitialized) {
-            for (int i = 0; i < MAX_DATABASE_CARDS; i++) {
-                shopCardPurchased[i] = false;
-            }
-            const int offerCount =
-                randomizeShopOffers(cardDatabaseCount, shopCardPurchased,
-                                    shopOfferIndices, shopOfferPurchased);
-            shopOffersInitialized = true;
-            shopRefreshCount = 0;
-            shopkeeperExpression = 0;
-            snprintf(shopDialogue, sizeof(shopDialogue),
-                     "Hover over a card to view its description.");
-            snprintf(shopMessage, sizeof(shopMessage), "%s",
-                     offerCount > 0 ? "Choose a card to buy."
-                                    : "No cards available for sale.");
-        }
-
-        BeginDrawing();
-        ClearBackground(DARKBLUE);
-        DrawTexture(assets.shopBackground, 0, 0, WHITE);
-
-        DrawSoulPointCounter(assets.spIcon, mc.sp,
-                             (Rectangle){0.0f, 0.0f,
-                                         (float)screenWidth, (float)screenHeight});
-        DrawCenteredText((Rectangle){570.0f, 54.0f, 660.0f, 44.0f},
-                         "DAO-CHI'S SHOP", 34, WHITE);
-
-        const float shopCardWidth = 180.0f;
-        const float shopCardHeight =
-            shopCardWidth * (float)assets.battleCardBackgrounds[0].height /
-            (float)assets.battleCardBackgrounds[0].width;
-        const float shopCardGap = 18.0f;
-        const float shopCardsWidth =
-            SHOP_OFFER_COUNT * shopCardWidth +
-            (SHOP_OFFER_COUNT - 1) * shopCardGap;
-        const float shopCardStartX = screenWidth - 24.0f - shopCardsWidth;
-        const float shopCardY = 142.0f;
-        const Vector2 mousePosition = GetMousePosition();
-        const Card *hoveredShopCard = NULL;
-
-        for (int i = 0; i < SHOP_OFFER_COUNT; i++) {
-            const Rectangle cardBounds = {
-                shopCardStartX + i * (shopCardWidth + shopCardGap),
-                shopCardY, shopCardWidth, shopCardHeight
-            };
-            const int databaseIndex = shopOfferIndices[i];
-            if (databaseIndex < 0 || databaseIndex >= cardDatabaseCount) {
-                DrawRectangleRec(cardBounds, Fade(DARKGRAY, 0.8f));
-                DrawCenteredText(cardBounds, "No card available", 16, WHITE);
-                continue;
-            }
-
-            const Card *card = &cardDatabase[databaseIndex];
-            if (CheckCollisionPointRec(mousePosition, cardBounds)) {
-                hoveredShopCard = card;
-            }
-            const int rarityIndex =
-                card->rarity >= 1 && card->rarity <= CARD_RARITY_COUNT
-                    ? card->rarity - 1
-                    : 0;
-            const Texture2D cardBackground =
-                assets.battleCardBackgrounds[rarityIndex];
-            const Rectangle cardSource = {
-                0.0f, 0.0f, (float)cardBackground.width,
-                (float)cardBackground.height
-            };
-            DrawTexturePro(cardBackground, cardSource, cardBounds,
-                           (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
-            draw_wrapped_centered_text(
-                (Rectangle){cardBounds.x + 10.0f, cardBounds.y + 148.0f,
-                            cardBounds.width - 20.0f, 48.0f},
-                card->name, 17, WHITE);
-            draw_rarity_stars(
-                assets.rarityStarFont,
-                (Rectangle){cardBounds.x + 12.0f, cardBounds.y + 198.0f,
-                            cardBounds.width - 24.0f, 24.0f},
-                card->rarity);
-
-            const Rectangle buyButton = {
-                cardBounds.x, cardBounds.y + cardBounds.height + 8.0f,
-                cardBounds.width, 44.0f
-            };
-            if (shopOfferPurchased[i]) {
-                DrawButton(buyButton, "SOLD", 18, DARKGRAY, DARKGRAY,
-                           DARKGRAY, LIGHTGRAY);
-            } else if (DrawButton(
-                           buyButton, TextFormat("BUY - %d SP", card->price),
-                           17, DARKGRAY, GRAY, LIGHTGRAY, WHITE)) {
-                if (card->price < 0) {
-                    snprintf(shopMessage, sizeof(shopMessage),
-                             "This card has an invalid price.");
-                } else if (mc.sp < card->price) {
-                    snprintf(shopMessage, sizeof(shopMessage),
-                             "Not enough SP for %s.", card->name);
-                } else if (playerMasterDeck.count >= MAX_DECK) {
-                    snprintf(shopMessage, sizeof(shopMessage),
-                             "Your deck is full.");
-                } else {
-                    mc.sp -= card->price;
-                    playerMasterDeck.card[playerMasterDeck.count++] = *card;
-                    shopOfferPurchased[i] = true;
-                    shopCardPurchased[databaseIndex] = true;
-                    shopkeeperExpression = rand() % 4 == 0 ? 5 : 1;
-                    snprintf(shopDialogue, sizeof(shopDialogue),
-                             "Thank you for your patronage! UwU");
-                    snprintf(shopMessage, sizeof(shopMessage),
-                             "Purchased %s.", card->name);
-                }
-            }
-        }
-
-        const int shopkeeperFrame =
-            hoveredShopCard != NULL ? 2 : shopkeeperExpression;
-        const Rectangle shopkeeperSource = {
-            (shopkeeperFrame % 2) * (assets.shopkeeper.width / 2.0f),
-            (shopkeeperFrame / 2) * (assets.shopkeeper.height / 3.0f),
-            assets.shopkeeper.width / 2.0f,
-            assets.shopkeeper.height / 3.0f
-        };
-        const float shopkeeperHeight = screenHeight * 0.82f;
-        const Rectangle shopkeeperBounds = {
-            16.0f, screenHeight - shopkeeperHeight - 4.0f,
-            shopkeeperHeight * shopkeeperSource.width /
-                shopkeeperSource.height,
-            shopkeeperHeight
-        };
-        DrawTexturePro(assets.shopkeeper, shopkeeperSource, shopkeeperBounds,
-                       (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
-
-        const Rectangle descriptionBounds = {
-            635.0f, 448.0f, 610.0f, 64.0f
-        };
-        DrawRectangleRec(descriptionBounds, Fade(BLACK, 0.72f));
-        DrawRectangleLinesEx(descriptionBounds, 2.0f, LIGHTGRAY);
-        if (hoveredShopCard != NULL) {
-            draw_wrapped_centered_text(
-                (Rectangle){descriptionBounds.x + 12.0f,
-                            descriptionBounds.y + 6.0f,
-                            descriptionBounds.width - 24.0f,
-                            descriptionBounds.height - 12.0f},
-                card_description(hoveredShopCard), 14, WHITE);
-        } else {
-            DrawCenteredText(descriptionBounds, shopDialogue, 14, LIGHTGRAY);
-        }
-
-        const int refreshCost = SHOP_REFRESH_COST * (shopRefreshCount + 1);
-        const Rectangle refreshButton = {
-            840.0f, 530.0f, 260.0f, 48.0f
-        };
-        if (DrawButton(refreshButton,
-                       TextFormat("Refresh - %d SP", refreshCost),
-                       20, DARKGRAY, GRAY, LIGHTGRAY, WHITE)) {
-            if (mc.sp < refreshCost) {
-                snprintf(shopMessage, sizeof(shopMessage),
-                         "Not enough SP to refresh.");
-            } else {
-                const int offerCount =
-                    randomizeShopOffers(cardDatabaseCount, shopCardPurchased,
-                                        shopOfferIndices, shopOfferPurchased);
-                if (offerCount == 0) {
-                    snprintf(shopMessage, sizeof(shopMessage),
-                             "No unpurchased cards remain.");
-                } else {
-                    mc.sp -= refreshCost;
-                    shopRefreshCount++;
-                    snprintf(shopDialogue, sizeof(shopDialogue),
-                             "Hover over a card to view its description.");
-                    snprintf(shopMessage, sizeof(shopMessage),
-                             "Stock refreshed for %d SP.", refreshCost);
-                }
-            }
-        }
-        DrawCenteredText((Rectangle){610.0f, 584.0f, 650.0f, 32.0f},
-                         shopMessage, 16, WHITE);
-
-        const Rectangle leaveShopButton = {
-            screenWidth - 190.0f, screenHeight - 66.0f, 170.0f, 48.0f
-        };
-        if (DrawButton(leaveShopButton, "Leave Shop", 20, DARKGRAY, GRAY,
-                       LIGHTGRAY, WHITE)) {
-            completeCurrentTile(selectedMapTile, &mc, areaMap,
-                                &mapProgression, &mapLane);
-            shopOffersInitialized = false;
-            shopRefreshCount = 0;
-            currentScreen = SCREEN_MAP;
-        }
-        EndDrawing();
+        drawShopScreen(&specialTilesContext);
     }
 
-    else if (currentScreen == SCREEN_GAMEPLAY ||
-             currentScreen == SCREEN_CAMP || currentScreen == SCREEN_EVENT) {
+    else if (currentScreen == SCREEN_CAMP) {
+        drawCampScreen(&specialTilesContext);
+    }
+
+    else if (currentScreen == SCREEN_EVENT) {
+        drawRandomEventScreen(&specialTilesContext);
+    }
+
+    else if (currentScreen == SCREEN_GAMEPLAY) {
         BeginDrawing();
         ClearBackground(DARKBLUE);
 

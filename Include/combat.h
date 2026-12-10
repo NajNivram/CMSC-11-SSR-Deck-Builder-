@@ -10,7 +10,7 @@ void initialize_enemy(Fighter *enemy, EnemyID id);
 int choose_card_index(const Card database[], int databaseCount, int rarity,
                       const int excludedIndices[], int excludedCount);
 
-/* resets battle state, clears buffs/debuffs, and loads enemy */
+/* resets battle state, loads the enemy, and applies queued event debuffs */
 void initializeBattle(Battle *battle, MC *mc, const Deck *masterDeck,
                       Fighter enemyData, EnemyID enemyId);
 

@@ -3,8 +3,6 @@
 
 #include "structs.h"
 
-#define MAX_DATABASE_CARDS 500
-
 int loadCardDatabase(Card database[], const char *filename);
 int rollCardRarity(void);
 void shuffleDeck(Deck *deck);

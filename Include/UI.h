@@ -17,6 +17,8 @@ void DrawStatusIndicators(Texture2D baseTexture, Texture2D activeTexture,
                           Texture2D buffIcons, Texture2D debuffIcons,
                           Rectangle healthBarBounds, const Fighter *fighter,
                           bool alignRight);
+void DrawStatusTooltips(Rectangle healthBarBounds, const Fighter *fighter,
+                        bool alignRight);
 const char *card_description(const Card *card);
 const char *enemy_card_description(const Card *card);
 void draw_rarity_stars(Font font, Rectangle bounds, int rarity);

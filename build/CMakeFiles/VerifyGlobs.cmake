@@ -10,6 +10,7 @@ set(OLD_GLOB
   "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/combat.h"
   "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/deck.h"
   "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/map.h"
+  "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/special_tiles.h"
   "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/structs.h"
   "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/structs_&&_functions.h"
   "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Include/tween.h"
@@ -70,6 +71,7 @@ set(OLD_GLOB
   "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/deck.c"
   "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/main.c"
   "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/map.c"
+  "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/special_tiles.c"
   "C:/Users/jadeo/Documents/C/Final Project/CMSC-11-SSR-Deck-Builder-/Source/tween.c"
   )
 if(NOT "${NEW_GLOB}" STREQUAL "${OLD_GLOB}")

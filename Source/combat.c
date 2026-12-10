@@ -12,17 +12,29 @@
 
 const EnemyDefinition enemyDefinitions[ENEMY_COUNT] = {
     {ENEMY_SCUTTLEBUG, "Scuttlebug", 45, 57,
-     {29.0f, 119.0f, 695.0f, 422.0f}, 135.0f},
+     {{45.0f, 111.0f, 478.0f, 389.0f},
+      {31.0f, 520.0f, 524.0f, 472.0f},
+      {78.0f, 1075.0f, 647.0f, 408.0f}}, 135.0f},
     {ENEMY_SPIRR, "Spirr", 35, 49,
-     {153.0f, 147.0f, 624.0f, 510.0f}, 180.0f},
+     {{153.0f, 147.0f, 624.0f, 510.0f},
+      {11.0f, 841.0f, 937.0f, 464.0f},
+      {248.0f, 1332.0f, 684.0f, 626.0f}}, 180.0f},
     {ENEMY_MANTI, "Manti", 30, 40,
-     {135.0f, 206.0f, 1038.0f, 578.0f}, 207.0f},
+     {{135.0f, 206.0f, 1038.0f, 578.0f},
+      {5.0f, 811.0f, 1155.0f, 767.0f},
+      {445.0f, 1583.0f, 712.0f, 780.0f}}, 207.0f},
     {ENEMY_GEIN, "Gein", 75, 82,
-     {583.0f, 122.0f, 740.0f, 724.0f}, 180.0f},
+     {{583.0f, 122.0f, 740.0f, 724.0f},
+      {31.0f, 1044.0f, 1353.0f, 654.0f},
+      {631.0f, 1705.0f, 946.0f, 841.0f}}, 245.0f},
     {ENEMY_DANGER, "Danger", 40, 45,
-     {110.0f, 182.0f, 515.0f, 395.0f}, 180.0f},
+     {{110.0f, 182.0f, 515.0f, 395.0f},
+      {5.0f, 586.0f, 724.0f, 563.0f},
+      {130.0f, 1331.0f, 621.0f, 396.0f}}, 220.0f},
     {ENEMY_BUBONIC_PLANT, "Bubonic Plant", 70, 70,
-     {0.0f, 0.0f, 1663.0f, 700.0f}, 160.0f}
+     {{269.0f, 6.0f, 1317.0f, 796.0f},
+      {0.0f, 978.0f, 1663.0f, 655.0f},
+      {283.0f, 1661.0f, 1373.0f, 814.0f}}, 160.0f}
 };
 
 EnemyID choose_enemy_for_tile(MapTileType tile)
@@ -233,7 +245,9 @@ void initializeBattle(Battle *battle, MC *mc, const Deck *masterDeck,
     }
     mc->player.shield = 0;
     mc->player.active_buff = (BuffEffect){STATUS_NONE, BUFF_NONE, 0, 0};
-    mc->player.active_debuff = (DebuffEffect){STATUS_NONE, DEBUFF_NONE, 0, 0};
+    mc->player.active_debuff = mc->nextEncounterDebuff;
+    mc->nextEncounterDebuff =
+        (DebuffEffect){STATUS_NONE, DEBUFF_NONE, 0, 0};
 
     // intializes enemy stats from the provided enemyData struct
     battle->enemy = enemyData;

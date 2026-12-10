@@ -406,10 +406,9 @@ static void draw_status_slot(Rectangle bounds, int duration, bool active,
     }
 }
 
-void DrawStatusIndicators(Texture2D baseTexture, Texture2D activeTexture,
-                          Texture2D buffIcons, Texture2D debuffIcons,
-                          Rectangle healthBarBounds, const Fighter *fighter,
-                          bool alignRight)
+static void get_status_slot_bounds(Rectangle healthBarBounds, bool alignRight,
+                                   Rectangle *buffBounds,
+                                   Rectangle *debuffBounds)
 {
     const float slotWidth = 160.0f;
     const float slotHeight = 45.0f;
@@ -419,6 +418,114 @@ void DrawStatusIndicators(Texture2D baseTexture, Texture2D activeTexture,
                              ? healthBarBounds.x + healthBarBounds.width - groupWidth
                              : healthBarBounds.x;
     const float y = healthBarBounds.y + healthBarBounds.height + 6.0f;
+    *buffBounds = (Rectangle){startX, y, slotWidth, slotHeight};
+    *debuffBounds =
+        (Rectangle){startX + slotWidth + gap, y, slotWidth, slotHeight};
+}
+
+static const char *buff_status_name(BuffID id)
+{
+    switch (id) {
+        case BUFF_REGENERATION: return "Regeneration";
+        case BUFF_ABSORPTION: return "Absorption";
+        case BUFF_BLUE_FIRE: return "Blue Fire";
+        case BUFF_NONE:
+        default: return "Buff";
+    }
+}
+
+static const char *buff_status_description(BuffID id)
+{
+    switch (id) {
+        case BUFF_REGENERATION:
+            return "Restores HP at the end of each turn.";
+        case BUFF_ABSORPTION:
+            return "Blocks damage equal to its remaining value.";
+        case BUFF_BLUE_FIRE:
+            return "Your attacks apply Blazing to the enemy.";
+        case BUFF_NONE:
+        default:
+            return "";
+    }
+}
+
+static const char *debuff_status_name(DebuffID id)
+{
+    switch (id) {
+        case DEBUFF_POISON: return "Poison";
+        case DEBUFF_BURNING: return "Burning";
+        case DEBUFF_BLEEDING: return "Bleeding";
+        case DEBUFF_HEAVY_BLEEDING: return "Heavy Bleeding";
+        case DEBUFF_BLAZING: return "Blazing";
+        case DEBUFF_POISONED: return "Poisoned";
+        case DEBUFF_FRAGILE: return "Fragile";
+        case DEBUFF_FEAR: return "Fear";
+        case DEBUFF_NONE:
+        default: return "Debuff";
+    }
+}
+
+static const char *debuff_status_description(DebuffID id)
+{
+    switch (id) {
+        case DEBUFF_POISON:
+            return "Takes damage equal to its value at turn end.";
+        case DEBUFF_BURNING:
+            return "Takes 3 damage at the end of each turn.";
+        case DEBUFF_BLEEDING:
+            return "Takes damage equal to its value each turn; value drops by 1.";
+        case DEBUFF_HEAVY_BLEEDING:
+            return "Takes 5 damage each turn and its value on your attacks.";
+        case DEBUFF_BLAZING:
+            return "Takes damage equal to its value at turn end.";
+        case DEBUFF_POISONED:
+            return "Reduces your attack damage by 1 and deals 2 damage each turn.";
+        case DEBUFF_FRAGILE:
+            return "Incoming damage is doubled while you have no Shield.";
+        case DEBUFF_FEAR:
+            return "When below enemy HP, enemy attacks deal 3 extra damage.";
+        case DEBUFF_NONE:
+        default:
+            return "";
+    }
+}
+
+static void draw_status_tooltip(const char *title, const char *description,
+                                Color accent)
+{
+    const Vector2 mousePosition = GetMousePosition();
+    const float tooltipWidth = 310.0f;
+    const float tooltipHeight = 94.0f;
+    float x = mousePosition.x + 14.0f;
+    float y = mousePosition.y + 14.0f;
+    if (x + tooltipWidth > GetScreenWidth() - 8.0f) {
+        x = mousePosition.x - tooltipWidth - 14.0f;
+    }
+    if (y + tooltipHeight > GetScreenHeight() - 8.0f) {
+        y = GetScreenHeight() - tooltipHeight - 8.0f;
+    }
+
+    const Rectangle tooltipBounds = {
+        x, y, tooltipWidth, tooltipHeight
+    };
+    DrawRectangleRec(tooltipBounds, Fade(BLACK, 0.96f));
+    DrawRectangleLinesEx(tooltipBounds, 2.0f, accent);
+    DrawText(title, (int)(x + 12.0f), (int)(y + 9.0f), 18, WHITE);
+    draw_wrapped_centered_text(
+        (Rectangle){x + 12.0f, y + 34.0f, tooltipWidth - 24.0f,
+                    tooltipHeight - 40.0f},
+        description, 14, LIGHTGRAY);
+}
+
+void DrawStatusIndicators(Texture2D baseTexture, Texture2D activeTexture,
+                          Texture2D buffIcons, Texture2D debuffIcons,
+                          Rectangle healthBarBounds, const Fighter *fighter,
+                          bool alignRight)
+{
+    Rectangle buffBounds;
+    Rectangle debuffBounds;
+    get_status_slot_bounds(healthBarBounds, alignRight, &buffBounds,
+                           &debuffBounds);
     const bool hasBuff = fighter->active_buff.status == STATUS_BUFF &&
                          fighter->active_buff.id != BUFF_NONE &&
                          fighter->active_buff.duration > 0;
@@ -458,13 +565,43 @@ void DrawStatusIndicators(Texture2D baseTexture, Texture2D activeTexture,
         }
     }
 
-    draw_status_slot((Rectangle){startX, y, slotWidth, slotHeight},
-                     fighter->active_buff.duration, hasBuff, baseTexture,
+    draw_status_slot(buffBounds, fighter->active_buff.duration, hasBuff, baseTexture,
                      activeTexture, buffIcons, buffSource, false);
-    draw_status_slot((Rectangle){startX + slotWidth + gap, y,
-                                 slotWidth, slotHeight},
-                     fighter->active_debuff.duration, hasDebuff, baseTexture,
+    draw_status_slot(debuffBounds, fighter->active_debuff.duration, hasDebuff, baseTexture,
                      activeTexture, debuffIcons, debuffSource, true);
+}
+
+void DrawStatusTooltips(Rectangle healthBarBounds, const Fighter *fighter,
+                        bool alignRight)
+{
+    if (fighter == NULL) return;
+
+    Rectangle buffBounds;
+    Rectangle debuffBounds;
+    get_status_slot_bounds(healthBarBounds, alignRight, &buffBounds,
+                           &debuffBounds);
+    const Vector2 mousePosition = GetMousePosition();
+    const bool hasBuff = fighter->active_buff.status == STATUS_BUFF &&
+                         fighter->active_buff.id != BUFF_NONE &&
+                         fighter->active_buff.duration > 0;
+    const bool hasDebuff = fighter->active_debuff.status == STATUS_DEBUFF &&
+                           fighter->active_debuff.id != DEBUFF_NONE &&
+                           fighter->active_debuff.duration > 0;
+
+    if (hasBuff && CheckCollisionPointRec(mousePosition, buffBounds)) {
+        draw_status_tooltip(
+            TextFormat("%s (%d turns)",
+                       buff_status_name(fighter->active_buff.id),
+                       fighter->active_buff.duration),
+            buff_status_description(fighter->active_buff.id), GREEN);
+    } else if (hasDebuff &&
+               CheckCollisionPointRec(mousePosition, debuffBounds)) {
+        draw_status_tooltip(
+            TextFormat("%s (%d turns)",
+                       debuff_status_name(fighter->active_debuff.id),
+                       fighter->active_debuff.duration),
+            debuff_status_description(fighter->active_debuff.id), RED);
+    }
 }
 
 bool DrawButton(Rectangle bounds, const char *text, int fontSize, Color baseColor, Color hoverColor, Color pressColor, Color textColor)

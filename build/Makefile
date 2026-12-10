@@ -459,6 +459,30 @@ Source/map.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\build.make CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/map.c.s
 .PHONY : Source/map.c.s
 
+Source/special_tiles.obj: Source/special_tiles.c.obj
+.PHONY : Source/special_tiles.obj
+
+# target to build an object file
+Source/special_tiles.c.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\build.make CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/special_tiles.c.obj
+.PHONY : Source/special_tiles.c.obj
+
+Source/special_tiles.i: Source/special_tiles.c.i
+.PHONY : Source/special_tiles.i
+
+# target to preprocess a source file
+Source/special_tiles.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\build.make CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/special_tiles.c.i
+.PHONY : Source/special_tiles.c.i
+
+Source/special_tiles.s: Source/special_tiles.c.s
+.PHONY : Source/special_tiles.s
+
+# target to generate assembly for a file
+Source/special_tiles.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\CMSC-11-SSR-Deck-Builder-.dir\build.make CMakeFiles/CMSC-11-SSR-Deck-Builder-.dir/Source/special_tiles.c.s
+.PHONY : Source/special_tiles.c.s
+
 Source/tween.obj: Source/tween.c.obj
 .PHONY : Source/tween.obj
 
@@ -525,6 +549,9 @@ help:
 	@echo ... Source/map.obj
 	@echo ... Source/map.i
 	@echo ... Source/map.s
+	@echo ... Source/special_tiles.obj
+	@echo ... Source/special_tiles.i
+	@echo ... Source/special_tiles.s
 	@echo ... Source/tween.obj
 	@echo ... Source/tween.i
 	@echo ... Source/tween.s
