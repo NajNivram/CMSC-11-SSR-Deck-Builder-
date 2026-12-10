@@ -3,15 +3,15 @@
 
 #include "structs.h"
 
-int loadCardDatabase(Card database[], const char *filename);
-int rollCardRarity(void);
-void shuffleDeck(Deck *deck);
-void drawCards(Battle *battle, int count);
-void initializeStartingDeck(Deck *masterDeck, const Card database[], int databaseSize);
-Card createEmptyCard(void);
-int calculateNextDraw(const Card playedCard);
-int playCardToSlot(Battle *battle, int handIndex, int slotIndex);
-int retractCardFromSlot(Battle *battle, int slotIndex);
-int taintCard(Battle *battle, int handIndex);
+int load_card_database(Card database[], const char *filename);
+int roll_card_rarity(void);
+void shuffle_deck(Deck *deck);
+void draw_cards(Battle *battle, int count);
+void initialize_starting_deck(Deck *masterDeck, const Card database[], int databaseSize);
+Card create_empty_card(void);
+int calculate_next_draw(const Card playedCard);
+int play_card_to_slot(Battle *battle, int handIndex, int slotIndex);
+int retract_card_from_slot(Battle *battle, int slotIndex);
+int taint_card(Battle *battle, int handIndex);
 
 #endif

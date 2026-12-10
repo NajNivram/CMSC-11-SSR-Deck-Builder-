@@ -31,7 +31,7 @@ typedef struct {
     Texture2D grayscaleIcons;
 } GameAssets;
 
-bool LoadGameAssets(GameAssets *assets);
-void UnloadGameAssets(GameAssets *assets);
+bool load_game_assets(GameAssets *assets);
+void unload_game_assets(GameAssets *assets);
 
 #endif

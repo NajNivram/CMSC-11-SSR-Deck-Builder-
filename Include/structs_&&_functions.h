@@ -95,84 +95,84 @@ typedef struct {
 } Battle;
 
 /* handles generating or presetting the mystery tiles for the current area */
-void generateAreaMap(int map[], int floorSize, int areaNumber);
+void generate_area_map(int map[], int floorSize, int areaNumber);
 
 /* prompts the player to select and move to the next connected tile */
-int selectNextTile(const int map[], int currentPosition);
+int select_next_tile(const int map[], int currentPosition);
 
 /* uncovers/reveals the mystery tile type and branches to combat, shop, camp, or event */
-void resolveTileEvent(int tileType, MC *mc, Deck *masterDeck);
+void resolve_tile_event(int tileType, MC *mc, Deck *masterDeck);
 
 /* handles merchant transactions (purchasing new cards or purging cards) heh */
-void handleShop(Deck *masterDeck, MC *mc);
+void handle_shop(Deck *masterDeck, MC *mc);
 
 /* handles camp choices: delete card, pay soul points for whutever (i forgot), or leave */
-void handleCamp(Deck *masterDeck, MC *mc, int areaDeckLimit);
+void handle_camp(Deck *masterDeck, MC *mc, int areaDeckLimit);
 
 /* resolves random text/quiz events and applies outcome rewards/penalties */
-void triggerRandomEvent(int eventID, int choiceIndex, MC *mc, Deck *masterDeck);
+void trigger_random_event(int eventID, int choiceIndex, MC *mc, Deck *masterDeck);
 
 /* transitions to the next area after defeating a boss (or Area 0 tutorial dummy) */
-void advanceToNextArea(int *currentArea, int *currentFloor, int map[], int floorSize);
+void advance_to_next_area(int *currentArea, int *currentFloor, int map[], int floorSize);
 
 
 /* --- functions for battle & decks of cards --- */
 
 /* resets battle state, clears buffs/debuffs, and loads enemy */
-void initializeBattle(Battle *battle, MC *mc, const Deck *masterDeck, Fighter enemyData);
+void initialize_battle(Battle *battle, MC *mc, const Deck *masterDeck, Fighter enemyData);
 
 /* RNG WOOOOOOOOOOOOOOO, it randomizes card order in the draw pile or recycled discard pile */
-void shuffleDeck(Deck *deck);
+void shuffle_deck(Deck *deck);
 
 /* deals cards from draw pile to hand up to MAX_HAND (10) */
-void drawCards(Battle *battle, int count);
+void draw_cards(Battle *battle, int count);
 
 /* this initializes the starting deck from that "damned" csv file */
-void initializeStartingDeck(Deck *masterDeck, const Card database[], int databaseSize);
+void initialize_starting_deck(Deck *masterDeck, const Card database[], int databaseSize);
 
 /* calculates bonus hand draw (+0 atk, +2 shield/effect, +3 single-use) */
-int calculateNextDraw(const Card playedCard);
+int calculate_next_draw(const Card playedCard);
 
 /* TAINTS a card from hand/deck mid-fight to instantly draw 4 */
-int taintCard(Battle *battle, int handIndex);
+int taint_card(Battle *battle, int handIndex);
 
 
 /* --- functions for turn actions andd board staging --- */
 
 /* stages the single turn card from hand onto an open player slot (0-3) */
-int playCardToSlot(Battle *battle, int handIndex, int slotIndex);
+int play_card_to_slot(Battle *battle, int handIndex, int slotIndex);
 
 /* freely returns a staged card from the board back to the hand before lock-in */
-int retractCardFromSlot(Battle *battle, int slotIndex);
+int retract_card_from_slot(Battle *battle, int slotIndex);
 
 /* telegraphed enemy action cards onto opposing board slots */
-void generateEnemyMove(Battle *battle);
+void generate_enemy_move(Battle *battle);
 
 
 /* --- functions for combat resolution & rtatus mdifiers --- */
 
 /* resolves slot clashes left-to-right (damage absorbs to shield (meron ba?), then HP) */
-void resolveCombatTurn(Battle *battle);
+void resolve_combat_turn(Battle *battle);
 
 /* evaluates active buff and debuff slots and decrements duration counters */
-void applyStatusEffects(Battle *battle);
+void apply_status_effects(Battle *battle);
 
 
 /* --- function for round progression & battle outcome --- */
 
 /* discards spent cards, exiles single-use cards, and advances round counter */
-void advanceRound(Battle *battle);
+void advance_round(Battle *battle);
 
 /* assesses win/loss: returns 1 on enemy defeat, 2 on player death, 0 ongoing */
-int checkBattleEnd(const Battle *battle);
+int check_battle_end(const Battle *battle);
 
 
 /* --- functions for edma's art & other files --- */
 
 /* draws the arena, health bars, slots, hand, and sprites using Raylib */
-void renderBattleScreen(const Battle *battle);
+void render_battle_screen(const Battle *battle);
 
 /* loads card definitions, types, and base stats from an external file (hopefully soon heh) */
-void loadCardDatabase(Card database[], const char *filename);
+void load_card_database(Card database[], const char *filename);
 
 #endif

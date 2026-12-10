@@ -28,16 +28,16 @@ typedef struct {
     GameScreen *currentScreen;
 } SpecialTilesContext;
 
-void drawShopScreen(SpecialTilesContext *context);
-void drawCampScreen(SpecialTilesContext *context);
-void drawRandomEventScreen(SpecialTilesContext *context);
+void draw_shop_screen(SpecialTilesContext *context);
+void draw_camp_screen(SpecialTilesContext *context);
+void draw_random_event_screen(SpecialTilesContext *context);
 
-void resolveTileEvent(MapTileType tileType, MC *mc, Deck *masterDeck);
-void handleShop(Deck *masterDeck, MC *mc);
-void handleCamp(Deck *masterDeck, MC *mc, int areaDeckLimit);
-bool exileCardFromMasterDeck(Deck *masterDeck, int cardIndex);
-bool campHealWithSP(MC *mc, int spCost, int healAmount);
-bool canLeaveCamp(const Deck *masterDeck, int areaDeckLimit);
-void triggerRandomEvent(int eventID, int choiceIndex, MC *mc, Deck *masterDeck);
+void resolve_tile_event(MapTileType tileType, MC *mc, Deck *masterDeck);
+void handle_shop(Deck *masterDeck, MC *mc);
+void handle_camp(Deck *masterDeck, MC *mc, int areaDeckLimit);
+bool exile_card_from_master_deck(Deck *masterDeck, int cardIndex);
+bool camp_heal_with_sp(MC *mc, int spCost, int healAmount);
+bool can_leave_camp(const Deck *masterDeck, int areaDeckLimit);
+void trigger_random_event(int eventID, int choiceIndex, MC *mc, Deck *masterDeck);
 
 #endif
