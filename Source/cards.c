@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-int rollCardRarity(void)
+int roll_card_rarity(void)
 {
     /* Normalize the configured 1-in-N odds so every offer gets a rarity. */
     const int roll = rand() % 8829;
@@ -14,7 +14,7 @@ int rollCardRarity(void)
     return 1;
 }
 
-int loadCardDatabase(Card database[], const char *filename)
+int load_card_database(Card database[], const char *filename)
 {
     FILE *file = fopen(filename, "r");
     if (!file) {
@@ -58,7 +58,7 @@ int loadCardDatabase(Card database[], const char *filename)
     return count;
 }
 
-void shuffleDeck(Deck *deck)
+void shuffle_deck(Deck *deck)
 {
     if (deck->count <= 1) return;
 
@@ -70,7 +70,7 @@ void shuffleDeck(Deck *deck)
     }
 }
 
-void drawCards(Battle *battle, int count)
+void draw_cards(Battle *battle, int count)
 {
     for (int i = 0; i < count; i++) {
         if (battle->hand_count >= MAX_HAND) {
@@ -83,7 +83,7 @@ void drawCards(Battle *battle, int count)
             }
             battle->draw_pile = battle->discard_pile;
             battle->discard_pile.count = 0;
-            shuffleDeck(&battle->draw_pile);
+            shuffle_deck(&battle->draw_pile);
         }
 
         battle->hand[battle->hand_count] =
@@ -93,7 +93,7 @@ void drawCards(Battle *battle, int count)
     }
 }
 
-void initializeStartingDeck(Deck *masterDeck, const Card database[],
+void initialize_starting_deck(Deck *masterDeck, const Card database[],
                             int databaseSize)
 {
     masterDeck->count = 0;
@@ -123,12 +123,12 @@ void initializeStartingDeck(Deck *masterDeck, const Card database[],
         }
     }
 
-    shuffleDeck(masterDeck);
+    shuffle_deck(masterDeck);
     printf("Successfully initialized starting deck with %d cards.\n",
            masterDeck->count);
 }
 
-Card createEmptyCard(void)
+Card create_empty_card(void)
 {
     Card emptyCard;
     memset(&emptyCard, 0, sizeof(emptyCard));
@@ -137,7 +137,7 @@ Card createEmptyCard(void)
     return emptyCard;
 }
 
-int calculateNextDraw(const Card playedCard)
+int calculate_next_draw(const Card playedCard)
 {
     if (!playedCard.is_active || strcmp(playedCard.name, "EMPTY") == 0) {
         return 0;
@@ -154,7 +154,7 @@ int calculateNextDraw(const Card playedCard)
     return 0;
 }
 
-int playCardToSlot(Battle *battle, int handIndex, int slotIndex)
+int play_card_to_slot(Battle *battle, int handIndex, int slotIndex)
 {
     if (handIndex < 0 || handIndex >= battle->hand_count) return 0;
     if (slotIndex < 0 || slotIndex >= BOARD_SLOTS) return 0;
@@ -170,7 +170,7 @@ int playCardToSlot(Battle *battle, int handIndex, int slotIndex)
     return 1;
 }
 
-int retractCardFromSlot(Battle *battle, int slotIndex)
+int retract_card_from_slot(Battle *battle, int slotIndex)
 {
     if (slotIndex < 0 || slotIndex >= BOARD_SLOTS) return 0;
     if (!battle->player_slots[slotIndex].is_active) return 0;
@@ -178,11 +178,11 @@ int retractCardFromSlot(Battle *battle, int slotIndex)
 
     battle->hand[battle->hand_count] = battle->player_slots[slotIndex];
     battle->hand_count++;
-    battle->player_slots[slotIndex] = createEmptyCard();
+    battle->player_slots[slotIndex] = create_empty_card();
     return 1;
 }
 
-int taintCard(Battle *battle, int handIndex)
+int taint_card(Battle *battle, int handIndex)
 {
     if (handIndex < 0 || handIndex >= battle->hand_count) return 0;
 
@@ -201,6 +201,6 @@ int taintCard(Battle *battle, int handIndex)
         battle->hand[i] = battle->hand[i + 1];
     }
     battle->hand_count--;
-    drawCards(battle, 4);
+    draw_cards(battle, 4);
     return 1;
 }

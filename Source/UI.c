@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
-void DrawCenteredText(Rectangle bounds, const char *text, int fontSize, Color color)
+void draw_centered_text(Rectangle bounds, const char *text, int fontSize, Color color)
 {
     const int textWidth = MeasureText(text, fontSize);
     const int textX = (int)(bounds.x + (bounds.width - textWidth) / 2);
@@ -242,14 +242,14 @@ void draw_wrapped_centered_text(Rectangle bounds, const char *text,
     float lineY = bounds.y + (bounds.height - blockHeight) / 2.0f;
     for (int i = 0; i < lineCount; i++) {
         if (lineY + fontSize > bounds.y + bounds.height) break;
-        DrawCenteredText((Rectangle){bounds.x, lineY, bounds.width,
+        draw_centered_text((Rectangle){bounds.x, lineY, bounds.width,
                                      (float)fontSize},
                          lines[i], fontSize, color);
         lineY += fontSize + lineSpacing;
     }
 }
 
-bool DrawClearButton(Rectangle bounds, const char *text, int fontSize, Color textColor, Color pressColor)
+bool draw_clear_button(Rectangle bounds, const char *text, int fontSize, Color textColor, Color pressColor)
 {
     const bool isHovered = CheckCollisionPointRec(GetMousePosition(), bounds);
     int currentFontSize = fontSize;
@@ -272,7 +272,7 @@ bool DrawClearButton(Rectangle bounds, const char *text, int fontSize, Color tex
     return isHovered && IsMouseButtonReleased(MOUSE_BUTTON_LEFT);
 }
 
-Rectangle MapTileIconSource(MapTileType tileType)
+Rectangle map_tile_icon_source(MapTileType tileType)
 {
     switch (tileType) {
         case MAP_TILE_SHOP: return (Rectangle){24.0f, 295.0f, 212.0f, 199.0f};
@@ -285,7 +285,7 @@ Rectangle MapTileIconSource(MapTileType tileType)
     }
 }
 
-void DrawSoulPointCounter(Texture2D icon, int soulPoints, Rectangle areaBounds)
+void draw_soul_point_counter(Texture2D icon, int soulPoints, Rectangle areaBounds)
 {
     const int iconSize = 38;
     const int top = 10;
@@ -320,7 +320,7 @@ void DrawSoulPointCounter(Texture2D icon, int soulPoints, Rectangle areaBounds)
     DrawTexturePro(icon, iconSource, iconBounds, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
 }
 
-void DrawHealthBar(Rectangle bounds, const char *label, int currentHealth,
+void draw_health_bar(Rectangle bounds, const char *label, int currentHealth,
                    int maxHealth, int shield, Color fillColor, bool alignRight)
 {
     const int safeShield = shield > 0 ? shield : 0;
@@ -517,7 +517,7 @@ static void draw_status_tooltip(const char *title, const char *description,
         description, 14, LIGHTGRAY);
 }
 
-void DrawStatusIndicators(Texture2D baseTexture, Texture2D activeTexture,
+void draw_status_indicators(Texture2D baseTexture, Texture2D activeTexture,
                           Texture2D buffIcons, Texture2D debuffIcons,
                           Rectangle healthBarBounds, const Fighter *fighter,
                           bool alignRight)
@@ -571,7 +571,7 @@ void DrawStatusIndicators(Texture2D baseTexture, Texture2D activeTexture,
                      activeTexture, debuffIcons, debuffSource, true);
 }
 
-void DrawStatusTooltips(Rectangle healthBarBounds, const Fighter *fighter,
+void draw_status_tooltips(Rectangle healthBarBounds, const Fighter *fighter,
                         bool alignRight)
 {
     if (fighter == NULL) return;
@@ -604,7 +604,7 @@ void DrawStatusTooltips(Rectangle healthBarBounds, const Fighter *fighter,
     }
 }
 
-bool DrawButton(Rectangle bounds, const char *text, int fontSize, Color baseColor, Color hoverColor, Color pressColor, Color textColor)
+bool draw_button(Rectangle bounds, const char *text, int fontSize, Color baseColor, Color hoverColor, Color pressColor, Color textColor)
 {
     const bool isHovered = CheckCollisionPointRec(GetMousePosition(), bounds);
     Color currentColor = baseColor;
@@ -624,7 +624,7 @@ bool DrawButton(Rectangle bounds, const char *text, int fontSize, Color baseColo
     return isHovered && IsMouseButtonReleased(MOUSE_BUTTON_LEFT);
 }
 
-void DrawMapTile(Texture2D tileSheet, Texture2D grayscaleTileSheet, Texture2D iconSheet,
+void draw_map_tile(Texture2D tileSheet, Texture2D grayscaleTileSheet, Texture2D iconSheet,
                  Rectangle tileSource, Rectangle iconSource, Rectangle bounds,
                  bool completed, bool selectable, const char *label)
 {
@@ -650,7 +650,7 @@ void DrawMapTile(Texture2D tileSheet, Texture2D grayscaleTileSheet, Texture2D ic
     if (label != NULL) {
         Rectangle labelBounds = {bounds.x, bounds.y + bounds.height - 24.0f,
                                  bounds.width, 20.0f};
-        DrawCenteredText(labelBounds, label, 10, completed ? LIGHTGRAY : WHITE);
+        draw_centered_text(labelBounds, label, 10, completed ? LIGHTGRAY : WHITE);
     }
 
     if (selectable) {

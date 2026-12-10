@@ -44,7 +44,7 @@ static void unload_texture(Texture2D *texture)
     *texture = (Texture2D){0};
 }
 
-bool LoadGameAssets(GameAssets *assets)
+bool load_game_assets(GameAssets *assets)
 {
     memset(assets, 0, sizeof(*assets));
 
@@ -127,13 +127,13 @@ bool LoadGameAssets(GameAssets *assets)
     }
 
     if (!loaded) {
-        UnloadGameAssets(assets);
+        unload_game_assets(assets);
     }
 
     return loaded;
 }
 
-void UnloadGameAssets(GameAssets *assets)
+void unload_game_assets(GameAssets *assets)
 {
     if (IsFontValid(assets->rarityStarFont)) {
         UnloadFont(assets->rarityStarFont);

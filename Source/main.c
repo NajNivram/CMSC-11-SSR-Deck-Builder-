@@ -74,11 +74,11 @@ int main(void)
     // this is for loading the card database "cards.csv"
     Card cardDatabase[MAX_DATABASE_CARDS] = {0};
     const int cardDatabaseCount =
-        loadCardDatabase(cardDatabase, "Assets/cards.csv");
+        load_card_database(cardDatabase, "Assets/cards.csv");
 
     // for the deckkkkkkkkkkkkkkk of the player, we initialize it with the starting cards from the database/csv file heh
     Deck playerMasterDeck;
-    initializeStartingDeck(&playerMasterDeck, cardDatabase, cardDatabaseCount);
+    initialize_starting_deck(&playerMasterDeck, cardDatabase, cardDatabaseCount);
 
     //hero stuff
     MC mc = {0};
@@ -100,7 +100,7 @@ int main(void)
     Vector2 HeroPosition = { 40.0f , 160.0f };
     
     GameAssets assets = {0};
-    if (!LoadGameAssets(&assets)) {
+    if (!load_game_assets(&assets)) {
         CloseWindow();
         return 1;
     }
@@ -134,7 +134,7 @@ int main(void)
     rectHeight = screenHeight - posY;
 
     MapStep areaMap[MAP_STEP_COUNT];
-    generateAreaMap(areaMap, MAP_STEP_COUNT, 1);
+    generate_area_map(areaMap, MAP_STEP_COUNT, 1);
     int mapProgression = 1;
     int mapLane = -1;
     int currentMapLane = -1;
@@ -221,7 +221,7 @@ int main(void)
         DrawTexturePro(assets.background, source, dest, origin, 0.0f, WHITE);
         DrawTextureEx(assets.logo, left, 0.0f, 0.7f, WHITE);
 
-        if (DrawClearButton(PlayBtn, "Play", 40, WHITE, LIGHTGRAY)) {
+        if (draw_clear_button(PlayBtn, "Play", 40, WHITE, LIGHTGRAY)) {
             if (cardDatabaseCount >= 3) {
                 for (int i = 0; i < 3; i++) {
                     starterOfferIndices[i] =
@@ -235,14 +235,14 @@ int main(void)
             }
         }
         // added by marvinn 12/09/26 20:00pm
-        if (DrawClearButton(ExitBtn, "Exit", 40, WHITE, LIGHTGRAY)) {
+        if (draw_clear_button(ExitBtn, "Exit", 40, WHITE, LIGHTGRAY)) {
             for (int i = 0; i < 4; i++) {
                 if (IsMusicValid(tracks[i])) {
                     UnloadMusicStream(tracks[i]);
                 }
             }
             CloseAudioDevice();
-            UnloadGameAssets(&assets);
+            unload_game_assets(&assets);
             CloseWindow();
             return 0;
         }
@@ -254,7 +254,7 @@ int main(void)
     else if (currentScreen == SCREEN_STARTER) {
         BeginDrawing();
         ClearBackground(DARKBLUE);
-        DrawCenteredText((Rectangle){0.0f, 52.0f, (float)screenWidth, 44.0f},
+        draw_centered_text((Rectangle){0.0f, 52.0f, (float)screenWidth, 44.0f},
                          "Choose one starter card", 32, WHITE);
 
         const float cardHeight = 280.0f;
@@ -297,7 +297,7 @@ int main(void)
             const bool hovered = CheckCollisionPointRec(mousePosition, cardBounds);
             DrawTexturePro(cardBackground, cardSource, cardBounds,
                            (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
-            DrawCenteredText((Rectangle){cardBounds.x + 8.0f,
+            draw_centered_text((Rectangle){cardBounds.x + 8.0f,
                                          cardBounds.y + cardBounds.height - 58.0f,
                                          cardBounds.width - 16.0f, 26.0f},
                              card->name, 18, WHITE);
@@ -330,9 +330,9 @@ int main(void)
     else if (currentScreen == SCREEN_REWARD) {
         BeginDrawing();
         ClearBackground(DARKBLUE);
-        DrawCenteredText((Rectangle){0.0f, 48.0f, (float)screenWidth, 46.0f},
+        draw_centered_text((Rectangle){0.0f, 48.0f, (float)screenWidth, 46.0f},
                          "Choose one reward card", 32, WHITE);
-        DrawCenteredText((Rectangle){0.0f, 96.0f, (float)screenWidth, 30.0f},
+        draw_centered_text((Rectangle){0.0f, 96.0f, (float)screenWidth, 30.0f},
                          "Click a card to add it to your deck.", 18, LIGHTGRAY);
 
         const float cardHeight = 320.0f;
@@ -372,7 +372,7 @@ int main(void)
 
             DrawTexturePro(background, source, bounds, (Vector2){0.0f, 0.0f},
                            0.0f, WHITE);
-            DrawCenteredText((Rectangle){bounds.x + 8.0f,
+            draw_centered_text((Rectangle){bounds.x + 8.0f,
                                          bounds.y + bounds.height - 70.0f,
                                          bounds.width - 16.0f, 30.0f},
                              card->name, 18, WHITE);
@@ -381,7 +381,7 @@ int main(void)
                                           bounds.y + bounds.height - 38.0f,
                                           bounds.width - 16.0f, 26.0f},
                               card->rarity);
-            DrawCenteredText((Rectangle){bounds.x - 24.0f,
+            draw_centered_text((Rectangle){bounds.x - 24.0f,
                                          bounds.y + bounds.height + 16.0f,
                                          bounds.width + 48.0f, 72.0f},
                              card_description(card), 14, LIGHTGRAY);
@@ -427,7 +427,7 @@ int main(void)
         for (int i = 0; i < panelCount; i++) {
             const int panelX = panelStartX + i * panelStride;
 
-            if (mapStepHasBranches(i)) {
+            if (map_step_has_branches(i)) {
                 Rectangle topBounds = {(float)panelX, (float)squareStackY,
                                        (float)panelWidth, (float)panelWidth};
                 Rectangle bottomBounds = {(float)panelX,
@@ -440,18 +440,18 @@ int main(void)
                 bool completed = i < mapProgression;
                 Rectangle topIconSource = topCurrentLocation
                                               ? currentLocationIconSource
-                                              : MapTileIconSource(areaMap[i].top);
+                                              : map_tile_icon_source(areaMap[i].top);
                 Rectangle bottomIconSource = bottomCurrentLocation
                                                  ? currentLocationIconSource
-                                                 : MapTileIconSource(areaMap[i].bottom);
+                                                 : map_tile_icon_source(areaMap[i].bottom);
 
-                DrawMapTile(assets.mapTiles, assets.grayscaleMapTiles,
+                draw_map_tile(assets.mapTiles, assets.grayscaleMapTiles,
                             completed && !topCurrentLocation
                                 ? assets.grayscaleIcons : assets.icons,
                             squareTileSource, topIconSource, topBounds, completed,
                             topSelectable, NULL);
 
-                DrawMapTile(assets.mapTiles, assets.grayscaleMapTiles,
+                draw_map_tile(assets.mapTiles, assets.grayscaleMapTiles,
                             completed && !bottomCurrentLocation
                                 ? assets.grayscaleIcons : assets.icons,
                             squareTileSource, bottomIconSource, bottomBounds,
@@ -462,7 +462,7 @@ int main(void)
                     mapLane = 0;
                     currentMapLane = 0;
                     selectedMapTile = areaMap[i].top;
-                    currentScreen = mapTileScreen(selectedMapTile);
+                    currentScreen = map_tile_screen(selectedMapTile);
                     if (currentScreen == SCREEN_CAMP) {
                         specialTilesState.campSelectedCard = 0;
                         snprintf(specialTilesState.campStatusMsg,
@@ -478,7 +478,7 @@ int main(void)
                         enemySpritePose = ENEMY_SPRITE_IDLE;
                         currentEnemy = choose_enemy_for_tile(selectedMapTile);
                         initialize_enemy(&enemy, currentEnemy);
-                        initializeBattle(&battle, &mc, &playerMasterDeck,
+                        initialize_battle(&battle, &mc, &playerMasterDeck,
                                          enemy, currentEnemy);
                         battleLost = false;
                         isResolvingTurn = false;
@@ -490,7 +490,7 @@ int main(void)
                     mapLane = 1;
                     currentMapLane = 1;
                     selectedMapTile = areaMap[i].bottom;
-                    currentScreen = mapTileScreen(selectedMapTile);
+                    currentScreen = map_tile_screen(selectedMapTile);
                     if (currentScreen == SCREEN_CAMP) {
                         specialTilesState.campSelectedCard = 0;
                         snprintf(specialTilesState.campStatusMsg,
@@ -506,7 +506,7 @@ int main(void)
                         enemySpritePose = ENEMY_SPRITE_IDLE;
                         currentEnemy = choose_enemy_for_tile(selectedMapTile);
                         initialize_enemy(&enemy, currentEnemy);
-                        initializeBattle(&battle, &mc, &playerMasterDeck,
+                        initialize_battle(&battle, &mc, &playerMasterDeck,
                                          enemy, currentEnemy);
                         battleLost = false;
                         isResolvingTurn = false;
@@ -522,9 +522,9 @@ int main(void)
                 const bool completed = i < mapProgression;
                 const Rectangle iconSource = currentLocation
                                           ? currentLocationIconSource
-                                          : MapTileIconSource(areaMap[i].top);
+                                          : map_tile_icon_source(areaMap[i].top);
 
-                DrawMapTile(assets.mapTiles, assets.grayscaleMapTiles,
+                draw_map_tile(assets.mapTiles, assets.grayscaleMapTiles,
                      completed && !currentLocation
                          ? assets.grayscaleIcons : assets.icons,
                      panelTileSource, iconSource, panelBounds, completed, selectable,
@@ -534,7 +534,7 @@ int main(void)
                     CheckCollisionPointRec(mousePosition, panelBounds)) {
                     currentMapLane = -1;
                     selectedMapTile = areaMap[i].top;
-                    currentScreen = mapTileScreen(selectedMapTile);
+                    currentScreen = map_tile_screen(selectedMapTile);
                     if (currentScreen == SCREEN_CAMP) {
                         specialTilesState.campSelectedCard = 0;
                         snprintf(specialTilesState.campStatusMsg,
@@ -550,7 +550,7 @@ int main(void)
                         enemySpritePose = ENEMY_SPRITE_IDLE;
                         currentEnemy = choose_enemy_for_tile(selectedMapTile);
                         initialize_enemy(&enemy, currentEnemy);
-                        initializeBattle(&battle, &mc, &playerMasterDeck,
+                        initialize_battle(&battle, &mc, &playerMasterDeck,
                                          enemy, currentEnemy);
                         battleLost = false;
                         isResolvingTurn = false;
@@ -562,11 +562,11 @@ int main(void)
         }
 
         if (mapProgression >= panelCount) {
-            DrawCenteredText((Rectangle){0.0f, 20.0f, (float)screenWidth, 40.0f},
+            draw_centered_text((Rectangle){0.0f, 20.0f, (float)screenWidth, 40.0f},
                              "AREA COMPLETE", 28, GREEN);
         }
 
-        DrawSoulPointCounter(assets.spIcon, mc.sp,
+        draw_soul_point_counter(assets.spIcon, mc.sp,
                              (Rectangle){(float)posX, (float)posY,
                                          (float)rectWidth, (float)rectHeight});
         EndDrawing();
@@ -596,11 +596,11 @@ int main(void)
                 } else {
                     mcSpritePose = MC_SPRITE_IDLE;
                 }
-                resolvePlayerCardSlot(&battle, nextBattleSlot);
-                resolveEnemyCardSlot(&battle, nextBattleSlot);
+                resolve_player_card_slot(&battle, nextBattleSlot);
+                resolve_enemy_card_slot(&battle, nextBattleSlot);
                 nextBattleSlot++;
             } else {
-                advanceRound(&battle);
+                advance_round(&battle);
                 isResolvingTurn = false;
                 activeResolutionSlot = -1;
                 mcSpritePose = MC_SPRITE_IDLE;
@@ -613,7 +613,7 @@ int main(void)
                 enemySpritePose = ENEMY_SPRITE_DAMAGED;
             }
 
-            handle_battle_result(checkBattleEnd(&battle), selectedMapTile, &mc,
+            handle_battle_result(check_battle_end(&battle), selectedMapTile, &mc,
                                  areaMap, &mapProgression, &mapLane,
                                  &currentScreen, &battleLost,
                                  &isResolvingTurn, &activeResolutionSlot,
@@ -633,7 +633,7 @@ int main(void)
             16.0f, (float)(posY + 20), 140.0f, 48.0f
         };
         if (!battleLost &&
-            DrawButton(skipBattleButton, "Skip Battle", 18, DARKGRAY, GRAY,
+            draw_button(skipBattleButton, "Skip Battle", 18, DARKGRAY, GRAY,
                        LIGHTGRAY, WHITE)) {
             battle.enemy.current_hp = 0;
             handle_battle_result(1, selectedMapTile, &mc, areaMap,
@@ -642,22 +642,21 @@ int main(void)
                                  &activeResolutionSlot, cardDatabase,
                                  cardDatabaseCount, rewardOfferIndices);
         }
-        DrawCenteredText((Rectangle){480.0f, 8.0f, 320.0f, 34.0f},
+        draw_centered_text((Rectangle){480.0f, 8.0f, 320.0f, 34.0f},
                          TextFormat("TURN %d", battle.round_number), 24, WHITE);
         const Rectangle playerHealthBar = {16.0f, 24.0f, 400.0f, 44.0f};
         const Rectangle enemyHealthBar = {864.0f, 24.0f, 400.0f, 44.0f};
         const Rectangle battleHeroSource = heroFrames[mcSpritePose];
+        const Rectangle battleHeroBaseSource = heroFrames[MC_SPRITE_IDLE];
+        const float battleHeroHeight = battleHeroBaseSource.height * heroScale;
+        const float battleHeroWidth = battleHeroBaseSource.width * heroScale;
         Rectangle battleHeroBounds = {
             playerHealthBar.x +
-                (playerHealthBar.width - battleHeroSource.width * heroScale) /
-                    2.0f,
-            heroBottomY - battleHeroSource.height * heroScale,
-            battleHeroSource.width * heroScale,
-            battleHeroSource.height * heroScale
+                (playerHealthBar.width - battleHeroWidth) / 2.0f,
+            heroBottomY - battleHeroHeight,
+            battleHeroWidth,
+            battleHeroHeight
         };
-        if (mcSpritePose == MC_SPRITE_ATTACK) {
-            battleHeroBounds.x = playerHealthBar.x;
-        }
         DrawTexturePro(assets.hero, battleHeroSource, battleHeroBounds,
                        (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
 
@@ -665,9 +664,12 @@ int main(void)
             const EnemyDefinition *definition = &enemyDefinitions[currentEnemy];
             const Rectangle enemySource =
                 definition->sprite_sources[enemySpritePose];
-            const float enemyScale = definition->display_height / enemySource.height;
-            const float enemyWidth = enemySource.width * enemyScale;
-            const float enemyHeight = enemySource.height * enemyScale;
+            const Rectangle enemyBaseSource =
+                definition->sprite_sources[ENEMY_SPRITE_IDLE];
+            const float enemyScale =
+                definition->display_height / enemyBaseSource.height;
+            const float enemyWidth = enemyBaseSource.width * enemyScale;
+            const float enemyHeight = definition->display_height;
             const float floorY = forestFloorPosition.y + forestFloorVisibleTop;
             const Rectangle enemyBounds = {
                 enemyHealthBar.x + (enemyHealthBar.width - enemyWidth) / 2.0f,
@@ -677,17 +679,17 @@ int main(void)
             };
             DrawTexturePro(assets.enemySprites[currentEnemy], enemySource, enemyBounds,
                            (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
-            DrawHealthBar(enemyHealthBar, battle.enemy.name,
+            draw_health_bar(enemyHealthBar, battle.enemy.name,
                           battle.enemy.current_hp, battle.enemy.max_hp,
                           battle.enemy.shield, RED, true);
-            DrawStatusIndicators(assets.healthStatusBase, assets.activeStatus,
+            draw_status_indicators(assets.healthStatusBase, assets.activeStatus,
                                  assets.buffIcons, assets.debuffIcons,
                                  enemyHealthBar, &battle.enemy, true);
         }
 
-        DrawHealthBar(playerHealthBar, "Kurokami", mc.player.current_hp,
+        draw_health_bar(playerHealthBar, "Kurokami", mc.player.current_hp,
                       mc.player.max_hp, mc.player.shield, RED, false);
-        DrawStatusIndicators(assets.healthStatusBase, assets.activeStatus,
+        draw_status_indicators(assets.healthStatusBase, assets.activeStatus,
                              assets.buffIcons, assets.debuffIcons,
                              playerHealthBar, &mc.player, false);
 
@@ -703,7 +705,7 @@ int main(void)
             posX + (rectWidth - actionControlsWidth) / 2;
         const int slotY = posY - slotHeight - 8;
         const Vector2 mousePosition = GetMousePosition();
-        Card detailCard = createEmptyCard();
+        Card detailCard = create_empty_card();
         bool hasDetailCard = false;
         bool detailIsEnemyAction = false;
         for (int i = 0; i < BOARD_SLOTS; i++) {
@@ -741,18 +743,18 @@ int main(void)
                            !slotActive ? Fade(WHITE, 0.45f)
                                        : enemyAction ? Fade(RED, 0.72f) : WHITE);
             if (slotActive) {
-                DrawCenteredText((Rectangle){slotBounds.x + 4.0f,
+                draw_centered_text((Rectangle){slotBounds.x + 4.0f,
                                              slotBounds.y + slotBounds.height - 34.0f,
                                              slotBounds.width - 8.0f, 24.0f},
                                  slotCard->name, 11,
                                  enemyAction ? LIGHTGRAY : WHITE);
                 if (enemyAction) {
-                    DrawCenteredText((Rectangle){slotBounds.x + 3.0f,
+                    draw_centered_text((Rectangle){slotBounds.x + 3.0f,
                                                  slotBounds.y + 5.0f,
                                                  slotBounds.width - 6.0f, 18.0f},
                                      "ENEMY", 10, RED);
                 } else if (battle.negated_player_slots[i]) {
-                    DrawCenteredText((Rectangle){slotBounds.x + 3.0f,
+                    draw_centered_text((Rectangle){slotBounds.x + 3.0f,
                                                  slotBounds.y + 5.0f,
                                                  slotBounds.width - 6.0f, 18.0f},
                                      "NEGATED", 10, RED);
@@ -777,13 +779,13 @@ int main(void)
         };
         DrawTexturePro(assets.deckBackground, deckSource, deckBounds,
                        (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
-        DrawCenteredText((Rectangle){deckBounds.x + 8.0f, deckBounds.y + 62.0f,
+        draw_centered_text((Rectangle){deckBounds.x + 8.0f, deckBounds.y + 62.0f,
                                      deckBounds.width - 16.0f, 34.0f},
                          TextFormat("%d", battle.draw_pile.count), 24, WHITE);
-        DrawCenteredText((Rectangle){deckBounds.x + 8.0f, deckBounds.y + 101.0f,
+        draw_centered_text((Rectangle){deckBounds.x + 8.0f, deckBounds.y + 101.0f,
                                      deckBounds.width - 16.0f, 22.0f},
                          "DRAW PILE", 10, LIGHTGRAY);
-        DrawCenteredText((Rectangle){deckBounds.x + 8.0f, deckBounds.y + 123.0f,
+        draw_centered_text((Rectangle){deckBounds.x + 8.0f, deckBounds.y + 123.0f,
                                      deckBounds.width - 16.0f, 20.0f},
                          TextFormat("GRAVE %d", battle.discard_pile.count),
                          10, LIGHTGRAY);
@@ -846,7 +848,7 @@ int main(void)
             const bool hovered = CheckCollisionPointRec(mousePosition, cardBounds);
             DrawTexturePro(cardBackground, cardSource, cardBounds,
                            (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
-            DrawCenteredText((Rectangle){cardBounds.x + 4.0f,
+            draw_centered_text((Rectangle){cardBounds.x + 4.0f,
                                          cardBounds.y + cardBounds.height - 34.0f,
                                          cardBounds.width - 8.0f, 24.0f},
                              card->name, 12, WHITE);
@@ -861,7 +863,7 @@ int main(void)
                 IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
                 for (int slot = 0; slot < BOARD_SLOTS; slot++) {
                     if (!battle.player_slots[slot].is_active &&
-                        playCardToSlot(&battle, cardIndex, slot)) {
+                        play_card_to_slot(&battle, cardIndex, slot)) {
                         break;
                     }
                 }
@@ -918,7 +920,7 @@ int main(void)
             (float)arrowButtonSize,
             (float)arrowButtonSize
         };
-        const bool actionSlotsFilled = areActionSlotsFilled(&battle);
+        const bool actionSlotsFilled = are_action_slots_filled(&battle);
         const bool arrowHovered = !isResolvingTurn && actionSlotsFilled &&
                                   CheckCollisionPointRec(mousePosition,
                                                         arrowButtonBounds);
@@ -943,7 +945,7 @@ int main(void)
         };
         DrawTexturePro(assets.battleArrowIcon, arrowSource, arrowBounds,
                        (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
-        DrawCenteredText((Rectangle){arrowButtonBounds.x - 8.0f,
+        draw_centered_text((Rectangle){arrowButtonBounds.x - 8.0f,
                                      arrowButtonBounds.y + arrowButtonBounds.height + 5.0f,
                                      arrowButtonBounds.width + 16.0f, 22.0f},
                          isResolvingTurn ? "RESOLVING"
@@ -964,12 +966,12 @@ int main(void)
                 screenWidth / 2.0f - 115.0f, screenHeight / 2.0f - 30.0f,
                 230.0f, 60.0f
             };
-            if (DrawButton(retryButton, "Retry Battle", 24, DARKGRAY, GRAY,
+            if (draw_button(retryButton, "Retry Battle", 24, DARKGRAY, GRAY,
                            LIGHTGRAY, WHITE)) {
                 mc.player.current_hp = mc.player.max_hp;
                 mcSpritePose = MC_SPRITE_IDLE;
                 enemySpritePose = ENEMY_SPRITE_IDLE;
-                initializeBattle(&battle, &mc, &playerMasterDeck,
+                initialize_battle(&battle, &mc, &playerMasterDeck,
                                  enemy, currentEnemy);
                 battleLost = false;
                 isResolvingTurn = false;
@@ -978,43 +980,43 @@ int main(void)
             }
         }
 
-        DrawSoulPointCounter(assets.spIcon, mc.sp,
+        draw_soul_point_counter(assets.spIcon, mc.sp,
                              (Rectangle){(float)posX, (float)posY,
                                          (float)rectWidth, (float)rectHeight});
-        DrawStatusTooltips(playerHealthBar, &mc.player, false);
+        draw_status_tooltips(playerHealthBar, &mc.player, false);
         if (battle.enemy.max_hp > 0) {
-            DrawStatusTooltips(enemyHealthBar, &battle.enemy, true);
+            draw_status_tooltips(enemyHealthBar, &battle.enemy, true);
         }
         EndDrawing();
     }
 
     else if (currentScreen == SCREEN_SHOP) {
-        drawShopScreen(&specialTilesContext);
+        draw_shop_screen(&specialTilesContext);
     }
 
     else if (currentScreen == SCREEN_CAMP) {
-        drawCampScreen(&specialTilesContext);
+        draw_camp_screen(&specialTilesContext);
     }
 
     else if (currentScreen == SCREEN_EVENT) {
-        drawRandomEventScreen(&specialTilesContext);
+        draw_random_event_screen(&specialTilesContext);
     }
 
     else if (currentScreen == SCREEN_GAMEPLAY) {
         BeginDrawing();
         ClearBackground(DARKBLUE);
 
-        DrawCenteredText((Rectangle){0.0f, 220.0f, (float)screenWidth, 60.0f},
-                         mapTileLabel(selectedMapTile), 40, WHITE);
+        draw_centered_text((Rectangle){0.0f, 220.0f, (float)screenWidth, 60.0f},
+                         map_tile_label(selectedMapTile), 40, WHITE);
 
         Rectangle continueButton = {screenWidth / 2.0f - 120.0f,
                                     screenHeight - 110.0f, 240.0f, 64.0f};
-        if (DrawButton(continueButton, "Continue", 28, DARKGRAY, GRAY, LIGHTGRAY, WHITE)) {
-            completeCurrentTile(selectedMapTile, &mc, areaMap, &mapProgression, &mapLane);
+        if (draw_button(continueButton, "Continue", 28, DARKGRAY, GRAY, LIGHTGRAY, WHITE)) {
+            complete_current_tile(selectedMapTile, &mc, areaMap, &mapProgression, &mapLane);
             currentScreen = SCREEN_MAP;
         }
 
-        DrawSoulPointCounter(assets.spIcon, mc.sp,
+        draw_soul_point_counter(assets.spIcon, mc.sp,
                              (Rectangle){0.0f, 0.0f,
                                          (float)screenWidth, (float)screenHeight});
         EndDrawing();
@@ -1036,7 +1038,7 @@ int main(void)
          }
      }
      CloseAudioDevice();
-     UnloadGameAssets(&assets);
+     unload_game_assets(&assets);
      CloseWindow();
 
     return 0;

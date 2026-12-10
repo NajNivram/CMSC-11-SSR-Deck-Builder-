@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static bool specialTilesContextIsValid(const SpecialTilesContext *context)
+static bool special_tiles_context_is_valid(const SpecialTilesContext *context)
 {
     if (context == NULL || context->assets == NULL ||
         context->cardDatabase == NULL || context->mc == NULL ||
@@ -19,7 +19,7 @@ static bool specialTilesContextIsValid(const SpecialTilesContext *context)
     return true;
 }
 
-static int randomizeShopOffers(int cardDatabaseCount,
+static int randomize_shop_offers(int cardDatabaseCount,
                                const bool purchasedCards[MAX_DATABASE_CARDS],
                                int offerIndices[SHOP_OFFER_COUNT],
                                bool offerPurchased[SHOP_OFFER_COUNT])
@@ -57,16 +57,16 @@ static int randomizeShopOffers(int cardDatabaseCount,
     return offerCount;
 }
 
-static void losePlayerHealth(MC *mc, int amount)
+static void lose_player_health(MC *mc, int amount)
 {
     if (amount <= 0) return;
     mc->player.current_hp =
         mc->player.current_hp > amount ? mc->player.current_hp - amount : 0;
 }
 
-void drawShopScreen(SpecialTilesContext *context)
+void draw_shop_screen(SpecialTilesContext *context)
 {
-    if (!specialTilesContextIsValid(context)) return;
+    if (!special_tiles_context_is_valid(context)) return;
 
     GameAssets *assets = context->assets;
     MC *mc = context->mc;
@@ -81,7 +81,7 @@ void drawShopScreen(SpecialTilesContext *context)
             state->shopCardPurchased[i] = false;
         }
         const int offerCount =
-            randomizeShopOffers(cardDatabaseCount, state->shopCardPurchased,
+            randomize_shop_offers(cardDatabaseCount, state->shopCardPurchased,
                                 state->shopOfferIndices,
                                 state->shopOfferPurchased);
         state->shopOffersInitialized = true;
@@ -97,10 +97,10 @@ void drawShopScreen(SpecialTilesContext *context)
     BeginDrawing();
     ClearBackground(DARKBLUE);
     DrawTexture(assets->shopBackground, 0, 0, WHITE);
-    DrawSoulPointCounter(assets->spIcon, mc->sp,
+    draw_soul_point_counter(assets->spIcon, mc->sp,
                          (Rectangle){0.0f, 0.0f, (float)screenWidth,
                                      (float)screenHeight});
-    DrawCenteredText((Rectangle){570.0f, 54.0f, 660.0f, 44.0f},
+    draw_centered_text((Rectangle){570.0f, 54.0f, 660.0f, 44.0f},
                      "DAO-CHI'S SHOP", 34, WHITE);
 
     const float shopCardWidth = 180.0f;
@@ -124,7 +124,7 @@ void drawShopScreen(SpecialTilesContext *context)
         const int databaseIndex = state->shopOfferIndices[i];
         if (databaseIndex < 0 || databaseIndex >= cardDatabaseCount) {
             DrawRectangleRec(cardBounds, Fade(DARKGRAY, 0.8f));
-            DrawCenteredText(cardBounds, "No card available", 16, WHITE);
+            draw_centered_text(cardBounds, "No card available", 16, WHITE);
             continue;
         }
 
@@ -159,9 +159,9 @@ void drawShopScreen(SpecialTilesContext *context)
             cardBounds.width, 44.0f
         };
         if (state->shopOfferPurchased[i]) {
-            DrawButton(buyButton, "SOLD", 18, DARKGRAY, DARKGRAY,
+            draw_button(buyButton, "SOLD", 18, DARKGRAY, DARKGRAY,
                        DARKGRAY, LIGHTGRAY);
-        } else if (DrawButton(
+        } else if (draw_button(
                        buyButton, TextFormat("BUY - %d SP", card->price),
                        17, DARKGRAY, GRAY, LIGHTGRAY, WHITE)) {
             if (card->price < 0) {
@@ -217,13 +217,13 @@ void drawShopScreen(SpecialTilesContext *context)
                         descriptionBounds.height - 12.0f},
             card_description(hoveredShopCard), 14, WHITE);
     } else {
-        DrawCenteredText(descriptionBounds, state->shopDialogue, 14,
+        draw_centered_text(descriptionBounds, state->shopDialogue, 14,
                          LIGHTGRAY);
     }
 
     const int refreshCost = SHOP_REFRESH_COST * (state->shopRefreshCount + 1);
     const Rectangle refreshButton = {840.0f, 530.0f, 260.0f, 48.0f};
-    if (DrawButton(refreshButton,
+    if (draw_button(refreshButton,
                    TextFormat("Refresh - %d SP", refreshCost),
                    20, DARKGRAY, GRAY, LIGHTGRAY, WHITE)) {
         if (mc->sp < refreshCost) {
@@ -231,7 +231,7 @@ void drawShopScreen(SpecialTilesContext *context)
                      "Not enough SP to refresh.");
         } else {
             const int offerCount =
-                randomizeShopOffers(cardDatabaseCount,
+                randomize_shop_offers(cardDatabaseCount,
                                     state->shopCardPurchased,
                                     state->shopOfferIndices,
                                     state->shopOfferPurchased);
@@ -248,15 +248,15 @@ void drawShopScreen(SpecialTilesContext *context)
             }
         }
     }
-    DrawCenteredText((Rectangle){610.0f, 584.0f, 650.0f, 32.0f},
+    draw_centered_text((Rectangle){610.0f, 584.0f, 650.0f, 32.0f},
                      state->shopMessage, 16, WHITE);
 
     const Rectangle leaveShopButton = {
         screenWidth - 190.0f, screenHeight - 66.0f, 170.0f, 48.0f
     };
-    if (DrawButton(leaveShopButton, "Leave Shop", 20, DARKGRAY, GRAY,
+    if (draw_button(leaveShopButton, "Leave Shop", 20, DARKGRAY, GRAY,
                    LIGHTGRAY, WHITE)) {
-        completeCurrentTile(*context->selectedMapTile, mc,
+        complete_current_tile(*context->selectedMapTile, mc,
                             context->areaMap, context->mapProgression,
                             context->mapLane);
         state->shopOffersInitialized = false;
@@ -266,9 +266,9 @@ void drawShopScreen(SpecialTilesContext *context)
     EndDrawing();
 }
 
-void drawCampScreen(SpecialTilesContext *context)
+void draw_camp_screen(SpecialTilesContext *context)
 {
-    if (!specialTilesContextIsValid(context)) return;
+    if (!special_tiles_context_is_valid(context)) return;
 
     const int screenWidth = context->screenWidth;
     const int screenHeight = context->screenHeight;
@@ -279,15 +279,15 @@ void drawCampScreen(SpecialTilesContext *context)
 
     BeginDrawing();
     ClearBackground(DARKBLUE);
-    DrawCenteredText((Rectangle){0.0f, 35.0f, (float)screenWidth, 50.0f},
+    draw_centered_text((Rectangle){0.0f, 35.0f, (float)screenWidth, 50.0f},
                      "CAMP", 38, WHITE);
-    DrawCenteredText((Rectangle){0.0f, 90.0f, (float)screenWidth, 34.0f},
+    draw_centered_text((Rectangle){0.0f, 90.0f, (float)screenWidth, 34.0f},
                      TextFormat("HP: %d/%d   |   Deck: %d/%d",
                                 mc->player.current_hp, mc->player.max_hp,
                                 playerMasterDeck->count,
                                 CAMP_AREA_DECK_LIMIT),
                      22, LIGHTGRAY);
-    DrawCenteredText((Rectangle){100.0f, 130.0f,
+    draw_centered_text((Rectangle){100.0f, 130.0f,
                                  (float)screenWidth - 200.0f, 36.0f},
                      state->campStatusMsg, 18, GOLD);
 
@@ -322,12 +322,12 @@ void drawCampScreen(SpecialTilesContext *context)
                         cardBounds.width - 238.0f,
                         cardBounds.height - 48.0f},
             card_description(selectedCampCard), 16, LIGHTGRAY);
-        DrawCenteredText((Rectangle){0.0f, 480.0f, (float)screenWidth, 24.0f},
+        draw_centered_text((Rectangle){0.0f, 480.0f, (float)screenWidth, 24.0f},
                          TextFormat("Card %d of %d", campSelectedCard + 1,
                                     playerMasterDeck->count),
                          15, LIGHTGRAY);
     } else {
-        DrawCenteredText(cardBounds, "Your deck is empty.", 22, LIGHTGRAY);
+        draw_centered_text(cardBounds, "Your deck is empty.", 22, LIGHTGRAY);
     }
 
     const float buttonWidth = 180.0f;
@@ -343,22 +343,22 @@ void drawCampScreen(SpecialTilesContext *context)
     const Rectangle exileButton = {
         centerX - 90.0f, buttonY, buttonWidth, buttonHeight
     };
-    if (DrawButton(previousButton, "Previous Card", 18, DARKGRAY, GRAY,
+    if (draw_button(previousButton, "Previous Card", 18, DARKGRAY, GRAY,
                    LIGHTGRAY, WHITE) && playerMasterDeck->count > 0) {
         campSelectedCard =
             (campSelectedCard + playerMasterDeck->count - 1) %
             playerMasterDeck->count;
     }
-    if (DrawButton(nextButton, "Next Card", 18, DARKGRAY, GRAY,
+    if (draw_button(nextButton, "Next Card", 18, DARKGRAY, GRAY,
                    LIGHTGRAY, WHITE) && playerMasterDeck->count > 0) {
         campSelectedCard = (campSelectedCard + 1) % playerMasterDeck->count;
     }
-    if (DrawButton(exileButton, "Exile Card", 18, DARKGRAY, GRAY,
+    if (draw_button(exileButton, "Exile Card", 18, DARKGRAY, GRAY,
                    LIGHTGRAY, WHITE)) {
         if (playerMasterDeck->count == 0) {
             snprintf(state->campStatusMsg, sizeof(state->campStatusMsg),
                      "There are no cards left to exile.");
-        } else if (exileCardFromMasterDeck(playerMasterDeck,
+        } else if (exile_card_from_master_deck(playerMasterDeck,
                                            campSelectedCard)) {
             if (campSelectedCard >= playerMasterDeck->count &&
                 playerMasterDeck->count > 0) {
@@ -375,7 +375,7 @@ void drawCampScreen(SpecialTilesContext *context)
     const Rectangle leaveButton = {
         centerX + 20.0f, 590.0f, 280.0f, 52.0f
     };
-    if (DrawButton(healButton,
+    if (draw_button(healButton,
                    TextFormat("Heal (%d-%d HP, %d SP)", CAMP_HEAL_MIN,
                               CAMP_HEAL_MAX, CAMP_HEAL_SP_COST),
                    18, DARKGRAY, GRAY, LIGHTGRAY, WHITE)) {
@@ -389,7 +389,7 @@ void drawCampScreen(SpecialTilesContext *context)
             const int rolledHeal =
                 CAMP_HEAL_MIN + rand() % (CAMP_HEAL_MAX - CAMP_HEAL_MIN + 1);
             const int previousHp = mc->player.current_hp;
-            if (campHealWithSP(mc, CAMP_HEAL_SP_COST, rolledHeal)) {
+            if (camp_heal_with_sp(mc, CAMP_HEAL_SP_COST, rolledHeal)) {
                 snprintf(state->campStatusMsg, sizeof(state->campStatusMsg),
                          "Healed +%d HP for %d SP.",
                          mc->player.current_hp - previousHp,
@@ -400,12 +400,12 @@ void drawCampScreen(SpecialTilesContext *context)
             }
         }
     }
-    if (DrawButton(leaveButton, "Leave Camp", 20, DARKGRAY, GRAY,
+    if (draw_button(leaveButton, "Leave Camp", 20, DARKGRAY, GRAY,
                    LIGHTGRAY, WHITE)) {
-        if (canLeaveCamp(playerMasterDeck, CAMP_AREA_DECK_LIMIT)) {
+        if (can_leave_camp(playerMasterDeck, CAMP_AREA_DECK_LIMIT)) {
             snprintf(state->campStatusMsg, sizeof(state->campStatusMsg),
                      "Rest by the fire. Choose an action.");
-            completeCurrentTile(*context->selectedMapTile, mc,
+            complete_current_tile(*context->selectedMapTile, mc,
                                 context->areaMap, context->mapProgression,
                                 context->mapLane);
             *context->currentScreen = SCREEN_MAP;
@@ -417,15 +417,15 @@ void drawCampScreen(SpecialTilesContext *context)
     }
 
     state->campSelectedCard = campSelectedCard;
-    DrawSoulPointCounter(context->assets->spIcon, mc->sp,
+    draw_soul_point_counter(context->assets->spIcon, mc->sp,
                          (Rectangle){0.0f, 0.0f, (float)screenWidth,
                                      (float)screenHeight});
     EndDrawing();
 }
 
-void drawRandomEventScreen(SpecialTilesContext *context)
+void draw_random_event_screen(SpecialTilesContext *context)
 {
-    if (!specialTilesContextIsValid(context)) return;
+    if (!special_tiles_context_is_valid(context)) return;
 
     MC *mc = context->mc;
     RandomEventStage randomEventStage = context->state->randomEventStage;
@@ -521,12 +521,12 @@ void drawRandomEventScreen(SpecialTilesContext *context)
             break;
     }
 
-    DrawCenteredText((Rectangle){0.0f, 58.0f, (float)screenWidth, 54.0f},
+    draw_centered_text((Rectangle){0.0f, 58.0f, (float)screenWidth, 54.0f},
                      eventTitle, 32, WHITE);
     draw_wrapped_centered_text(
         (Rectangle){130.0f, 145.0f, (float)screenWidth - 260.0f, 330.0f},
         eventNarrative, 22, LIGHTGRAY);
-    DrawCenteredText((Rectangle){0.0f, 500.0f, (float)screenWidth, 30.0f},
+    draw_centered_text((Rectangle){0.0f, 500.0f, (float)screenWidth, 30.0f},
                      TextFormat("HP: %d/%d   |   SP: %d",
                                 mc->player.current_hp, mc->player.max_hp,
                                 mc->sp),
@@ -537,7 +537,7 @@ void drawRandomEventScreen(SpecialTilesContext *context)
         const Rectangle continueButton = {
             screenWidth / 2.0f - 130.0f, buttonY, 260.0f, 58.0f
         };
-        if (DrawButton(continueButton, "Continue", 22, DARKGRAY, GRAY,
+        if (draw_button(continueButton, "Continue", 22, DARKGRAY, GRAY,
                        LIGHTGRAY, WHITE)) {
             randomEventStage = EVENT_OBELISK_TURN_AWAY;
         }
@@ -545,7 +545,7 @@ void drawRandomEventScreen(SpecialTilesContext *context)
         const Rectangle leaveButton = {
             screenWidth / 2.0f - 130.0f, buttonY, 260.0f, 58.0f
         };
-        if (DrawButton(leaveButton, "Leave", 22, DARKGRAY, GRAY,
+        if (draw_button(leaveButton, "Leave", 22, DARKGRAY, GRAY,
                        LIGHTGRAY, WHITE)) {
             randomEventStage = EVENT_OBELISK_REVEAL;
         }
@@ -553,7 +553,7 @@ void drawRandomEventScreen(SpecialTilesContext *context)
         const Rectangle attackButton = {220.0f, buttonY, 260.0f, 58.0f};
         const Rectangle lookBackButton = {510.0f, buttonY, 260.0f, 58.0f};
         const Rectangle leaveButton = {800.0f, buttonY, 260.0f, 58.0f};
-        if (DrawButton(attackButton, "Attack Blindly", 20, DARKGRAY, GRAY,
+        if (draw_button(attackButton, "Attack Blindly", 20, DARKGRAY, GRAY,
                        LIGHTGRAY, WHITE)) {
             if (rand() % 2 == 0) {
                 randomEventStage = EVENT_OBELISK_ATTACK_DUST;
@@ -562,12 +562,12 @@ void drawRandomEventScreen(SpecialTilesContext *context)
                 randomEventStage = EVENT_OBELISK_ATTACK_SP;
             }
         }
-        if (DrawButton(lookBackButton, "Look Back", 20, DARKGRAY, GRAY,
+        if (draw_button(lookBackButton, "Look Back", 20, DARKGRAY, GRAY,
                        LIGHTGRAY, WHITE)) {
-            losePlayerHealth(mc, 10);
+            lose_player_health(mc, 10);
             randomEventStage = EVENT_OBELISK_LOOK_BACK;
         }
-        if (DrawButton(leaveButton, "Leave", 20, DARKGRAY, GRAY,
+        if (draw_button(leaveButton, "Leave", 20, DARKGRAY, GRAY,
                        LIGHTGRAY, WHITE)) {
             mc->nextEncounterDebuff =
                 (DebuffEffect){STATUS_DEBUFF, DEBUFF_FEAR, 3, 3};
@@ -577,26 +577,26 @@ void drawRandomEventScreen(SpecialTilesContext *context)
         const Rectangle continueButton = {
             screenWidth / 2.0f - 130.0f, buttonY, 260.0f, 58.0f
         };
-        if (DrawButton(continueButton, "Continue", 22, DARKGRAY, GRAY,
+        if (draw_button(continueButton, "Continue", 22, DARKGRAY, GRAY,
                        LIGHTGRAY, WHITE)) {
             randomEventStage = EVENT_VINES_CHOICES;
         }
     } else if (randomEventStage == EVENT_VINES_CHOICES) {
         const Rectangle ripLooseButton = {320.0f, buttonY, 300.0f, 58.0f};
         const Rectangle cutButton = {660.0f, buttonY, 300.0f, 58.0f};
-        if (DrawButton(ripLooseButton, "Try to Rip It Loose", 20,
+        if (draw_button(ripLooseButton, "Try to Rip It Loose", 20,
                        DARKGRAY, GRAY, LIGHTGRAY, WHITE)) {
             if (rand() % 2 == 0) {
-                losePlayerHealth(mc, 10);
+                lose_player_health(mc, 10);
                 mc->nextEncounterDebuff =
                     (DebuffEffect){STATUS_DEBUFF, DEBUFF_POISONED, 3, 3};
                 randomEventStage = EVENT_VINES_POISONED;
             } else {
-                losePlayerHealth(mc, 5);
+                lose_player_health(mc, 5);
                 randomEventStage = EVENT_VINES_FIRE;
             }
         }
-        if (DrawButton(cutButton, "Cut Them Off", 20, DARKGRAY, GRAY,
+        if (draw_button(cutButton, "Cut Them Off", 20, DARKGRAY, GRAY,
                        LIGHTGRAY, WHITE)) {
             mc->nextEncounterDebuff =
                 (DebuffEffect){STATUS_DEBUFF,
@@ -607,9 +607,9 @@ void drawRandomEventScreen(SpecialTilesContext *context)
         const Rectangle leaveButton = {
             screenWidth / 2.0f - 130.0f, buttonY, 260.0f, 58.0f
         };
-        if (DrawButton(leaveButton, "Leave", 22, DARKGRAY, GRAY,
+        if (draw_button(leaveButton, "Leave", 22, DARKGRAY, GRAY,
                        LIGHTGRAY, WHITE)) {
-            completeCurrentTile(*context->selectedMapTile, mc,
+            complete_current_tile(*context->selectedMapTile, mc,
                                 context->areaMap, context->mapProgression,
                                 context->mapLane);
             *context->currentScreen = SCREEN_MAP;
@@ -617,13 +617,13 @@ void drawRandomEventScreen(SpecialTilesContext *context)
     }
 
     context->state->randomEventStage = randomEventStage;
-    DrawSoulPointCounter(context->assets->spIcon, mc->sp,
+    draw_soul_point_counter(context->assets->spIcon, mc->sp,
                          (Rectangle){0.0f, 0.0f, (float)screenWidth,
                                      (float)screenHeight});
     EndDrawing();
 }
 
-void handleShop(Deck *masterDeck, MC *mc)
+void handle_shop(Deck *masterDeck, MC *mc)
 {
     static int rerollCount = 0;
     const int rerollCost = rerollCount < 3 ? 0 : 5;
@@ -637,7 +637,7 @@ void handleShop(Deck *masterDeck, MC *mc)
 
     Card shopStock[2];
     for (int i = 0; i < 2; i++) {
-        const int targetRarity = rollCardRarity();
+        const int targetRarity = roll_card_rarity();
         int candidates[MAX_DECK];
         int candidateCount = 0;
         for (int cardIndex = 0; cardIndex < masterDeck->count; cardIndex++) {
@@ -654,7 +654,7 @@ void handleShop(Deck *masterDeck, MC *mc)
     }
 }
 
-bool exileCardFromMasterDeck(Deck *masterDeck, int cardIndex)
+bool exile_card_from_master_deck(Deck *masterDeck, int cardIndex)
 {
     if (masterDeck == NULL || masterDeck->count < 0 ||
         masterDeck->count > MAX_DECK || cardIndex < 0 ||
@@ -670,7 +670,7 @@ bool exileCardFromMasterDeck(Deck *masterDeck, int cardIndex)
     return true;
 }
 
-bool campHealWithSP(MC *mc, int spCost, int healAmount)
+bool camp_heal_with_sp(MC *mc, int spCost, int healAmount)
 {
     if (mc == NULL || spCost < 0 || healAmount <= 0 ||
         mc->player.max_hp <= 0 || mc->player.current_hp < 0 ||
@@ -684,35 +684,35 @@ bool campHealWithSP(MC *mc, int spCost, int healAmount)
     return true;
 }
 
-bool canLeaveCamp(const Deck *masterDeck, int areaDeckLimit)
+bool can_leave_camp(const Deck *masterDeck, int areaDeckLimit)
 {
     return masterDeck != NULL && masterDeck->count >= 0 &&
            masterDeck->count <= MAX_DECK && areaDeckLimit >= 0 &&
            masterDeck->count <= areaDeckLimit;
 }
 
-void handleCamp(Deck *masterDeck, MC *mc, int areaDeckLimit)
+void handle_camp(Deck *masterDeck, MC *mc, int areaDeckLimit)
 {
     (void)mc;
     if (masterDeck == NULL) return;
 
-    if (!canLeaveCamp(masterDeck, areaDeckLimit)) {
+    if (!can_leave_camp(masterDeck, areaDeckLimit)) {
         TraceLog(LOG_WARNING,
                  "Camp exit blocked: deck exceeds the area's deck limit.");
     }
 }
 
-void resolveTileEvent(MapTileType tileType, MC *mc, Deck *masterDeck)
+void resolve_tile_event(MapTileType tileType, MC *mc, Deck *masterDeck)
 {
     switch (tileType) {
         case MAP_TILE_SHOP:
-            handleShop(masterDeck, mc);
+            handle_shop(masterDeck, mc);
             break;
         case MAP_TILE_CAMP:
-            handleCamp(masterDeck, mc, CAMP_AREA_DECK_LIMIT);
+            handle_camp(masterDeck, mc, CAMP_AREA_DECK_LIMIT);
             break;
         case MAP_TILE_EVENT:
-            triggerRandomEvent(1, 1, mc, masterDeck);
+            trigger_random_event(1, 1, mc, masterDeck);
             break;
         case MAP_TILE_START:
         case MAP_TILE_COMBAT:
@@ -723,7 +723,7 @@ void resolveTileEvent(MapTileType tileType, MC *mc, Deck *masterDeck)
     }
 }
 
-void triggerRandomEvent(int eventID, int choiceIndex, MC *mc, Deck *masterDeck)
+void trigger_random_event(int eventID, int choiceIndex, MC *mc, Deck *masterDeck)
 {
     (void)masterDeck;
     if (mc == NULL) return;

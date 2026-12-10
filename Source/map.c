@@ -4,7 +4,7 @@
 
 // starting here this handles map generation and navigation(like player movement and many more)
 
-static MapTileType generateRandomTile(bool beforeMiniboss) {
+static MapTileType generate_random_tile(bool beforeMiniboss) {
     const int roll = rand() % 100;
     if (beforeMiniboss) {
         if (roll < 70) return MAP_TILE_COMBAT;
@@ -16,11 +16,11 @@ static MapTileType generateRandomTile(bool beforeMiniboss) {
     return MAP_TILE_EVENT;
 }
 
-bool mapStepHasBranches(int step) {
+bool map_step_has_branches(int step) {
     return (step >= 1 && step <= 5) || (step >= 8 && step <= 12);
 }
 
-void generateAreaMap(MapStep map[], int floorSize, int areaNumber) {
+void generate_area_map(MapStep map[], int floorSize, int areaNumber) {
     (void)areaNumber;
 
     for (int step = 0; step < floorSize; step++) {
@@ -37,8 +37,8 @@ void generateAreaMap(MapStep map[], int floorSize, int areaNumber) {
             map[step].top = MAP_TILE_BOSS;
             map[step].bottom = MAP_TILE_BOSS;
         } else {
-            map[step].top = generateRandomTile(step < 7);
-            map[step].bottom = generateRandomTile(step < 7);
+            map[step].top = generate_random_tile(step < 7);
+            map[step].bottom = generate_random_tile(step < 7);
         }
     }
 }
@@ -46,7 +46,7 @@ void generateAreaMap(MapStep map[], int floorSize, int areaNumber) {
 // handles the players movement through the map,
 // returning the next tile index based on the current
 // position and ensuring it doesn't exceed the bounds of the map array
-int selectNextTile(const MapStep map[], int currentPosition, int floorSize) {
+int select_next_tile(const MapStep map[], int currentPosition, int floorSize) {
     if (map == NULL || currentPosition < 0 || currentPosition >= floorSize) {
         return -1;
     }
@@ -54,7 +54,7 @@ int selectNextTile(const MapStep map[], int currentPosition, int floorSize) {
     return currentPosition + 1;
 }
 
-void completeCurrentTile(MapTileType tileType, MC *mc, const MapStep areaMap[],
+void complete_current_tile(MapTileType tileType, MC *mc, const MapStep areaMap[],
                          int *mapProgression, int *mapLane) {
     switch (tileType) {
         case MAP_TILE_COMBAT:
@@ -72,18 +72,18 @@ void completeCurrentTile(MapTileType tileType, MC *mc, const MapStep areaMap[],
     }
 
     const int previousProgression = *mapProgression;
-    const int nextProgression = selectNextTile(areaMap, *mapProgression, MAP_STEP_COUNT);
+    const int nextProgression = select_next_tile(areaMap, *mapProgression, MAP_STEP_COUNT);
     if (nextProgression >= 0) {
         *mapProgression = nextProgression;
     }
 
-    if (!mapStepHasBranches(previousProgression) ||
-        !mapStepHasBranches(*mapProgression)) {
+    if (!map_step_has_branches(previousProgression) ||
+        !map_step_has_branches(*mapProgression)) {
         *mapLane = -1;
     }
 }
 
-const char *mapTileLabel(MapTileType tileType) {
+const char *map_tile_label(MapTileType tileType) {
     switch (tileType) {
         case MAP_TILE_START: return "START";
         case MAP_TILE_COMBAT: return "COMBAT";
@@ -97,7 +97,7 @@ const char *mapTileLabel(MapTileType tileType) {
     }
 }
 
-GameScreen mapTileScreen(MapTileType tileType) {
+GameScreen map_tile_screen(MapTileType tileType) {
     switch (tileType) {
         case MAP_TILE_START: return SCREEN_GAMEPLAY;
         case MAP_TILE_COMBAT:
@@ -117,7 +117,7 @@ GameScreen mapTileScreen(MapTileType tileType) {
 }
 
 // handles moving from one completed area to the next after defeating the area boss
-void advanceToNextArea(int *currentArea, int *currentFloor, MapStep map[], int floorSize) {
+void advance_to_next_area(int *currentArea, int *currentFloor, MapStep map[], int floorSize) {
     // bump up the area difficulty counter
     (*currentArea)++;
     
@@ -125,5 +125,5 @@ void advanceToNextArea(int *currentArea, int *currentFloor, MapStep map[], int f
     *currentFloor = 0;
     
     // generate a brand new map layout for the new area
-    generateAreaMap(map, floorSize, *currentArea);
+    generate_area_map(map, floorSize, *currentArea);
 }

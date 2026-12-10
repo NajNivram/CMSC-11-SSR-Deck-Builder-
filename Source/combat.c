@@ -106,14 +106,14 @@ void handle_battle_result(int result, MapTileType tile, MC *mc,
                           int rewardOfferIndices[2])
 {
     if (result == 1) {
-        completeCurrentTile(tile, mc, areaMap, mapProgression, mapLane);
+        complete_current_tile(tile, mc, areaMap, mapProgression, mapLane);
         if (cardDatabaseCount >= 2) {
             rewardOfferIndices[0] =
                 choose_card_index(cardDatabase, cardDatabaseCount,
-                                  rollCardRarity(), NULL, 0);
+                                  roll_card_rarity(), NULL, 0);
             rewardOfferIndices[1] =
                 choose_card_index(cardDatabase, cardDatabaseCount,
-                                  rollCardRarity(), rewardOfferIndices, 1);
+                                  roll_card_rarity(), rewardOfferIndices, 1);
             *currentScreen = SCREEN_REWARD;
         } else {
             TraceLog(LOG_ERROR, "Not enough cards available for a reward choice.");
@@ -187,7 +187,7 @@ static void process_heavy_bleeding_attack(Fighter *fighter)
     }
 }
 
-void resolveQuickBattleTurn(MC *mc, Fighter *enemy,
+void resolve_quick_battle_turn(MC *mc, Fighter *enemy,
                             const BattleCardType slots[BOARD_SLOTS]) {
     for (int i = 0; i < BOARD_SLOTS; i++) {
         if (mc->player.current_hp <= 0 || enemy->current_hp <= 0) return;
@@ -233,7 +233,7 @@ void resolveQuickBattleTurn(MC *mc, Fighter *enemy,
 //setting up both the player and enemy fighters,
 // clearing board slots, copying the master deck into the draw pile,
 //shuffling it, and drawing the initial hand of cards.
-void initializeBattle(Battle *battle, MC *mc, const Deck *masterDeck,
+void initialize_battle(Battle *battle, MC *mc, const Deck *masterDeck,
                       Fighter enemyData, EnemyID enemyId) {
     battle->mc = mc;
     battle->enemy_id = enemyId;
@@ -257,8 +257,8 @@ void initializeBattle(Battle *battle, MC *mc, const Deck *masterDeck,
 
     // clears all board slots for both player and enemy to ensure a fresh start
     for (int i = 0; i < BOARD_SLOTS; i++) {
-        battle->player_slots[i] = createEmptyCard();
-        battle->enemy_slots[i] = createEmptyCard();
+        battle->player_slots[i] = create_empty_card();
+        battle->enemy_slots[i] = create_empty_card();
         battle->negated_player_slots[i] = false;
     }
 
@@ -277,7 +277,7 @@ void initializeBattle(Battle *battle, MC *mc, const Deck *masterDeck,
     battle->enemy_attack_bonus = 0;
     battle->enemy_pattern_index = 0;
     battle->has_previous_player_card = false;
-    battle->previous_player_card = createEmptyCard();
+    battle->previous_player_card = create_empty_card();
     battle->previous_player_card_slot = -1;
     battle->replenish_all_next_round = false;
     battle->magpie_draw_next_round = false;
@@ -286,9 +286,9 @@ void initializeBattle(Battle *battle, MC *mc, const Deck *masterDeck,
     // shufffles the draw pile to randomize card order
     // and draws the initial hand of 5 cards for the player,
     // then generates the enemy's move for the first round.
-    shuffleDeck(&battle->draw_pile);
-    drawCards(battle, 5);
-    generateEnemyMove(battle);
+    shuffle_deck(&battle->draw_pile);
+    draw_cards(battle, 5);
+    generate_enemy_move(battle);
 }
 
 typedef struct {
@@ -398,9 +398,9 @@ static const char *const generalEnemyMoves[] = {
     "Entice", "Psychonaut", "Riposte"
 };
 
-static Card createEnemyMoveCard(const char *moveName)
+static Card create_enemy_move_card(const char *moveName)
 {
-    Card card = createEmptyCard();
+    Card card = create_empty_card();
     snprintf(card.name, sizeof(card.name), "%s", moveName);
     card.is_active = 1;
     card.rarity = 1;
@@ -480,7 +480,7 @@ static Card createEnemyMoveCard(const char *moveName)
     return card;
 }
 
-static const char *selectPatternMove(Battle *battle,
+static const char *select_pattern_move(Battle *battle,
                                      const EnemyMovePattern *pattern,
                                      int patternCount)
 {
@@ -493,29 +493,29 @@ static const char *selectPatternMove(Battle *battle,
     return entry->move;
 }
 
-static const char *selectEnemyPatternMove(Battle *battle)
+static const char *select_enemy_pattern_move(Battle *battle)
 {
     switch (battle->enemy_id) {
         case ENEMY_SCUTTLEBUG:
-            return selectPatternMove(
+            return select_pattern_move(
                 battle, scuttlebugMovePattern,
                 (int)(sizeof(scuttlebugMovePattern) /
                       sizeof(scuttlebugMovePattern[0])));
         case ENEMY_SPIRR:
-            return selectPatternMove(
+            return select_pattern_move(
                 battle, spirrMovePattern,
                 (int)(sizeof(spirrMovePattern) /
                       sizeof(spirrMovePattern[0])));
         case ENEMY_MANTI:
-            return selectPatternMove(
+            return select_pattern_move(
                 battle, mantiMovePattern,
                 (int)(sizeof(mantiMovePattern) / sizeof(mantiMovePattern[0])));
         case ENEMY_GEIN:
-            return selectPatternMove(
+            return select_pattern_move(
                 battle, geinMovePattern,
                 (int)(sizeof(geinMovePattern) / sizeof(geinMovePattern[0])));
         case ENEMY_DANGER:
-            return selectPatternMove(
+            return select_pattern_move(
                 battle, dangerMovePattern,
                 (int)(sizeof(dangerMovePattern) /
                       sizeof(dangerMovePattern[0])));
@@ -528,9 +528,9 @@ static const char *selectEnemyPatternMove(Battle *battle)
                               sizeof(generalEnemyMoves[0]))];
 }
 
-void generateEnemyMove(Battle *battle) {
+void generate_enemy_move(Battle *battle) {
     for (int i = 0; i < BOARD_SLOTS; i++) {
-        battle->enemy_slots[i] = createEmptyCard();
+        battle->enemy_slots[i] = create_empty_card();
         battle->negated_player_slots[i] = false;
     }
 
@@ -541,25 +541,25 @@ void generateEnemyMove(Battle *battle) {
     const int *enemySlotPositions = enemySlotPairs[rand() % 9];
 
     const char *moves[2];
-    moves[0] = selectEnemyPatternMove(battle);
-    moves[1] = selectEnemyPatternMove(battle);
+    moves[0] = select_enemy_pattern_move(battle);
+    moves[1] = select_enemy_pattern_move(battle);
 
     for (int i = 0; i < 2; i++) {
         battle->enemy_slots[enemySlotPositions[i]] =
-            createEnemyMoveCard(moves[i]);
+            create_enemy_move_card(moves[i]);
     }
 
     if (battle->weaken_next_enemy_cards) {
         for (int i = 0; i < BOARD_SLOTS; i++) {
             if (battle->enemy_slots[i].is_active) {
-                battle->enemy_slots[i] = createEnemyMoveCard("Weak Attack");
+                battle->enemy_slots[i] = create_enemy_move_card("Weak Attack");
             }
         }
         battle->weaken_next_enemy_cards = false;
     }
 }
 
-bool areActionSlotsFilled(const Battle *battle)
+bool are_action_slots_filled(const Battle *battle)
 {
     for (int i = 0; i < BOARD_SLOTS; i++) {
         if (!battle->player_slots[i].is_active &&
@@ -619,7 +619,7 @@ static void negate_enemy_attack_after(Battle *battle, int slotIndex)
 {
     const int nextEnemySlot = slotIndex + 1;
     if (enemy_has_attack_in_slot(battle, nextEnemySlot)) {
-        battle->enemy_slots[nextEnemySlot] = createEmptyCard();
+        battle->enemy_slots[nextEnemySlot] = create_empty_card();
     }
 }
 
@@ -685,7 +685,7 @@ static void resolve_card_effect(Battle *battle, const Card *card,
     if (strcmp(card->name, "Diversion") == 0) {
         if (slotIndex + 1 < BOARD_SLOTS &&
             battle->enemy_slots[slotIndex + 1].is_active) {
-            battle->enemy_slots[slotIndex + 1] = createEmptyCard();
+            battle->enemy_slots[slotIndex + 1] = create_empty_card();
             if (nextEnemyAttack) restore_player_health(battle, 5);
         }
         return;
@@ -778,7 +778,7 @@ static void resolve_card_effect(Battle *battle, const Card *card,
     if (strcmp(card->name, "Heavy Blow") == 0) {
         deal_player_card_damage(battle, card->power + attackBonus);
         if (nextEnemyAttack) {
-            battle->enemy_slots[slotIndex + 1] = createEmptyCard();
+            battle->enemy_slots[slotIndex + 1] = create_empty_card();
         }
         return;
     }
@@ -866,9 +866,9 @@ static void resolve_card_effect(Battle *battle, const Card *card,
     }
 }
 
-void resolvePlayerCardSlot(Battle *battle, int slotIndex) {
+void resolve_player_card_slot(Battle *battle, int slotIndex) {
     if (slotIndex < 0 || slotIndex >= BOARD_SLOTS ||
-        checkBattleEnd(battle) != 0) {
+        check_battle_end(battle) != 0) {
         return;
     }
 
@@ -887,11 +887,11 @@ void resolvePlayerCardSlot(Battle *battle, int slotIndex) {
         resolve_card_effect(battle, &playedCard, slotIndex, false);
     }
     if (!negated && !dodgedByScamper &&
-        playedCard.type == CARD_ATTACK && checkBattleEnd(battle) == 0) {
+        playedCard.type == CARD_ATTACK && check_battle_end(battle) == 0) {
         process_heavy_bleeding_attack(&battle->mc->player);
     }
-    if (checkBattleEnd(battle) == 0) {
-        battle->next_round_draw += calculateNextDraw(playedCard);
+    if (check_battle_end(battle) == 0) {
+        battle->next_round_draw += calculate_next_draw(playedCard);
     }
     battle->previous_player_card = playedCard;
     battle->has_previous_player_card = true;
@@ -902,7 +902,7 @@ void resolvePlayerCardSlot(Battle *battle, int slotIndex) {
             battle->removed_once_pile.card[battle->removed_once_pile.count++] =
                 playedCard;
         }
-        *slotCard = createEmptyCard();
+        *slotCard = create_empty_card();
     }
 }
 
@@ -917,7 +917,7 @@ static void enemy_attack_player(Battle *battle, int damage, bool firstHit)
     apply_attack_damage_to_fighter(&battle->mc->player, damage);
 }
 
-static void returnHandCardsToDeck(Battle *battle, int count)
+static void return_hand_cards_to_deck(Battle *battle, int count)
 {
     while (count-- > 0 && battle->hand_count > 0 &&
            battle->draw_pile.count < MAX_DECK) {
@@ -929,13 +929,13 @@ static void returnHandCardsToDeck(Battle *battle, int count)
         }
         battle->hand_count--;
     }
-    shuffleDeck(&battle->draw_pile);
+    shuffle_deck(&battle->draw_pile);
 }
 
-void resolveEnemyCardSlot(Battle *battle, int slotIndex)
+void resolve_enemy_card_slot(Battle *battle, int slotIndex)
 {
     if (slotIndex < 0 || slotIndex >= BOARD_SLOTS ||
-        checkBattleEnd(battle) != 0) {
+        check_battle_end(battle) != 0) {
         return;
     }
 
@@ -992,7 +992,7 @@ void resolveEnemyCardSlot(Battle *battle, int slotIndex)
             battle->enemy_attack_bonus += 5;
         }
     } else if (strcmp(card->name, "Entice") == 0) {
-        returnHandCardsToDeck(battle, 2);
+        return_hand_cards_to_deck(battle, 2);
         apply_debuff_to_fighter(&battle->enemy, DEBUFF_FRAGILE, 1, 1);
     } else if (strcmp(card->name, "Psychonaut") == 0) {
         if (playerHasBuff) {
@@ -1003,7 +1003,7 @@ void resolveEnemyCardSlot(Battle *battle, int slotIndex)
             apply_debuff_to_fighter(&battle->enemy, DEBUFF_FRAGILE, 2, 2);
         }
     } else if (strcmp(card->name, "Fury Slashes") == 0) {
-        for (int hit = 0; hit < 3 && checkBattleEnd(battle) == 0; hit++) {
+        for (int hit = 0; hit < 3 && check_battle_end(battle) == 0; hit++) {
             const int shieldBefore = battle->mc->player.shield;
             enemy_attack_player(battle, 3 + attackBonus, hit == 0);
             if (battle->mc->player.shield < shieldBefore) {
@@ -1030,14 +1030,14 @@ void resolveEnemyCardSlot(Battle *battle, int slotIndex)
     } else if (strcmp(card->name, "Serrated Slice") == 0) {
         enemy_attack_player(battle, card->power + attackBonus, true);
         if (initialPlayerShield < card->power + attackBonus &&
-            checkBattleEnd(battle) == 0) {
+            check_battle_end(battle) == 0) {
             apply_debuff_to_fighter(&battle->mc->player,
                                     DEBUFF_BLEEDING, 3, 3);
         }
     } else if (strcmp(card->name, "Forward Cleave") == 0) {
         enemy_attack_player(battle, card->power + attackBonus, true);
         if (initialPlayerShield < card->power + attackBonus &&
-            checkBattleEnd(battle) == 0) {
+            check_battle_end(battle) == 0) {
             apply_debuff_to_fighter(&battle->mc->player,
                                     DEBUFF_HEAVY_BLEEDING, 2, 2);
         }
@@ -1055,7 +1055,7 @@ void resolveEnemyCardSlot(Battle *battle, int slotIndex)
         enemy_attack_player(battle,
                             (breaksShield ? 10 : card->power) + attackBonus,
                             true);
-        if (breaksShield && checkBattleEnd(battle) == 0) {
+        if (breaksShield && check_battle_end(battle) == 0) {
             apply_debuff_to_fighter(&battle->mc->player, DEBUFF_FRAGILE, 2, 2);
         }
     } else if (strcmp(card->name, "Soul Charge") == 0) {
@@ -1092,15 +1092,15 @@ void resolveEnemyCardSlot(Battle *battle, int slotIndex)
                             true);
     } else if (strcmp(card->name, "Glottonous") == 0 ||
                strcmp(card->name, "Gluttonous") == 0) {
-        for (int hit = 0; hit < 2 && checkBattleEnd(battle) == 0; hit++) {
+        for (int hit = 0; hit < 2 && check_battle_end(battle) == 0; hit++) {
             enemy_attack_player(battle, card->power + attackBonus, hit == 0);
         }
     } else if (strcmp(card->name, "Tendril Flurry") == 0) {
-        for (int hit = 0; hit < 4 && checkBattleEnd(battle) == 0; hit++) {
+        for (int hit = 0; hit < 4 && check_battle_end(battle) == 0; hit++) {
             enemy_attack_player(battle, card->power + attackBonus, hit == 0);
         }
     } else if (strcmp(card->name, "Riposte") == 0) {
-        for (int hit = 0; hit < 3 && checkBattleEnd(battle) == 0; hit++) {
+        for (int hit = 0; hit < 3 && check_battle_end(battle) == 0; hit++) {
             enemy_attack_player(battle, card->power + attackBonus, hit == 0);
         }
     } else if (card->type == CARD_ATTACK) {
@@ -1108,13 +1108,13 @@ void resolveEnemyCardSlot(Battle *battle, int slotIndex)
     }
 }
 
-void resolveCombatTurn(Battle *battle) {
-    if (!areActionSlotsFilled(battle)) return;
+void resolve_combat_turn(Battle *battle) {
+    if (!are_action_slots_filled(battle)) return;
     battle->next_round_draw = 0;
     for (int i = 0; i < BOARD_SLOTS; i++) {
-        resolvePlayerCardSlot(battle, i);
-        resolveEnemyCardSlot(battle, i);
-        if (checkBattleEnd(battle) != 0) return;
+        resolve_player_card_slot(battle, i);
+        resolve_enemy_card_slot(battle, i);
+        if (check_battle_end(battle) != 0) return;
     }
 }
 
@@ -1219,16 +1219,16 @@ static void apply_debuff_to_fighter(Fighter *target, DebuffID id, int duration, 
 }
 
 // Evaluates active buff and debuff slots for both player and enemy and decrements duration counters
-void applyStatusEffects(Battle *battle) {
+void apply_status_effects(Battle *battle) {
     process_fighter_statuses(&battle->mc->player);
-    if (checkBattleEnd(battle) != 0) return;
+    if (check_battle_end(battle) != 0) return;
     process_fighter_statuses(&battle->enemy);
 }
 
 // Advances the round, returning spent cards to the discard pile and drawing.
-void advanceRound(Battle *battle) {
-    applyStatusEffects(battle);
-    if (checkBattleEnd(battle) != 0) return;
+void advance_round(Battle *battle) {
+    apply_status_effects(battle);
+    if (check_battle_end(battle) != 0) return;
 
     for (int i = 0; i < BOARD_SLOTS; i++) {
         if (battle->player_slots[i].is_active) {
@@ -1239,11 +1239,11 @@ void advanceRound(Battle *battle) {
                 }
             }
             // resets slot
-            battle->player_slots[i] = createEmptyCard();
+            battle->player_slots[i] = create_empty_card();
         }
     }
     battle->has_previous_player_card = false;
-    battle->previous_player_card = createEmptyCard();
+    battle->previous_player_card = create_empty_card();
     battle->previous_player_card_slot = -1;
 
     if (battle->replenish_all_next_round) {
@@ -1258,21 +1258,21 @@ void advanceRound(Battle *battle) {
         }
         battle->removed_once_pile.count = 0;
         battle->replenish_all_next_round = false;
-        shuffleDeck(&battle->draw_pile);
+        shuffle_deck(&battle->draw_pile);
     }
 
     const int roundDraw = 1 + battle->next_round_draw +
                           (battle->magpie_draw_next_round ? 1 : 0);
     battle->next_round_draw = 0;
     battle->magpie_draw_next_round = false;
-    drawCards(battle, roundDraw);
+    draw_cards(battle, roundDraw);
     battle->round_number++;
-    generateEnemyMove(battle);
+    generate_enemy_move(battle);
 }
 
 // this function checks the battle state to determine
 // if the player has won, lost, or if the battle is still ongoing.
-int checkBattleEnd(const Battle *battle) {
+int check_battle_end(const Battle *battle) {
     if (battle->enemy.current_hp <= 0) {
         return 1; // player victory
     }
