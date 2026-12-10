@@ -124,7 +124,6 @@ void handleShop(Deck *masterDeck, MC *mc) {
     
     // figure out reroll cost based on Cyan's rules
     int rerollCost = (rerollCount < 3) ? 0 : 5; // costs 5 soul points after the first 3 free rolls
-    (void)rerollCost;
 
     (void)rerollCost;
     (void)mc;
@@ -133,7 +132,6 @@ void handleShop(Deck *masterDeck, MC *mc) {
 
     Card shopStock[2];
     for (int i = 0; i < 2; i++) {
-<<<<<<< HEAD
         const int targetRarity = rollCardRarity();
         int candidates[MAX_DECK];
         int candidateCount = 0;
@@ -142,17 +140,6 @@ void handleShop(Deck *masterDeck, MC *mc) {
             if (masterDeck->card[cardIndex].rarity == targetRarity) {
                 candidates[candidateCount++] = cardIndex;
             }
-=======
-        int targetRarity = roll_card_rarity();
-        (void)targetRarity;
-        
-        // find a random card in database matching this rarity
-        int foundCard = 0;
-        while (!foundCard) {
-            // grab a fallback or matched card safely from master deck/database pool
-            shopStock[i] = masterDeck->card[rand() % masterDeck->count]; 
-            foundCard = 1;
->>>>>>> 548f8e9ee3cfde0f1763e7d96a6e9642ef752eba
         }
         if (candidateCount == 0) {
             for (int cardIndex = 0; cardIndex < masterDeck->count; cardIndex++) {
@@ -165,67 +152,25 @@ void handleShop(Deck *masterDeck, MC *mc) {
     // TODO in UI: Display shopStock[0] and shopStock[1], handle buying and rerolling here!
 }
 
-// permanently removes a card at cardIndex from masterDeck and shifts remaining cards left
-bool exileCardFromMasterDeck(Deck *masterDeck, int cardIndex) {
-    if (masterDeck == NULL || cardIndex < 0 || cardIndex >= masterDeck->count) {
-        return false;
-    }
-
-    for (int i = cardIndex; i < masterDeck->count - 1; i++) {
-        masterDeck->card[i] = masterDeck->card[i + 1];
-    }
-
-    masterDeck->count--;
-    if (masterDeck->count < MAX_DECK) {
-        masterDeck->card[masterDeck->count] = (Card){0};
-    }
-
-    return true;
-}
-
-// spends spCost soul points to restore up to healAmount HP without exceeding max_hp
-bool campHealWithSP(MC *mc, int spCost, int healAmount) {
-    if (mc == NULL || spCost < 0 || healAmount < 0 || mc->sp < spCost) {
-        return false;
-    }
-
-    mc->sp -= spCost;
-    mc->player.current_hp += healAmount;
-    if (mc->player.max_hp > 0 && mc->player.current_hp > mc->player.max_hp) {
-        mc->player.current_hp = mc->player.max_hp;
-    }
-
-    return true;
-}
-
-// returns true only when the player's master deck is within or under areaDeckLimit
-bool canLeaveCamp(const Deck *masterDeck, int areaDeckLimit) {
-    if (masterDeck == NULL) {
-        return false;
-    }
-
-    return masterDeck->count <= areaDeckLimit;
-}
-
 // handles camp choices: exile cards, heal, or leave (guarded strictly by the area deck limit)
 void handleCamp(Deck *masterDeck, MC *mc, int areaDeckLimit) {
-    (void)mc;
-
     int inCamp = 1;
 
     while (inCamp) {
         // player gets 3 options at camp: exile cards, heal, or leave
         
-        // option 1: exile cards (call exileCardFromMasterDeck(masterDeck, chosenIndex))
+        // option 1: exile cards (permanently remove card from masterDeck, gain soul points)
         
-        // option 2: heal (call campHealWithSP(mc, spCost, healAmount))
+        // option 2: heal (pay mc->sp to restore mc->player.current_hp up to max_hp)
         
         // option 3: leave (this has Jade's strict guardrail!)
         // you can ONLY leave if your deck count is under or equal to the area limit
-        if (canLeaveCamp(masterDeck, areaDeckLimit)) {
+        if (masterDeck->count <= areaDeckLimit) {
             inCamp = 0; // successfully exit camp loop
         } else {
             // block leaving until cards are pruned!
+            // printf("Deck size (%d) exceeds area limit (%d)! Exile cards before leaving.\n", 
+            //        masterDeck->count, areaDeckLimit);
             break; // breaking for safety in backend stub
         }
     }
@@ -265,169 +210,21 @@ void resolveTileEvent(MapTileType tileType, MC *mc, Deck *masterDeck) {
     }
 }
 
-static const RandomEvent kRandomEvents[] = {
-    {
-        .id = 1,
-        .title = "RNDENC 1: THE OBELISK",
-        .lines = {
-            "1. You come across a towering obelisk in the middle of the path.",
-            "2. Its surface is etched with strange symbols that seem to shift as you approach.",
-            "3. A faint hum vibrates through the ground.",
-            "4. You feel a strange pull toward it.",
-            "5. It looks old, weathered, and oddly inviting.",
-            "6. You wonder what happens if you mess with it.",
-            "7. As you turn away, you hear the sound of scratching rocks.",
-            "8. A low laugh echoes behind you before fading into the quiet."
-        },
-        .line_count = 8,
-        .initial_line_count = 6,
-        .choice_count = 3,
-        .choices = {
-            {
-                .label = "> Attack Blindly",
-                .primary = {
-                    .text = "The obelisk crumbles into harmless dust.",
-                    .hp_delta = 0,
-                    .sp_delta = 0,
-                    .next_encounter_debuff_type = 0,
-                    .next_encounter_debuff_stacks = 0,
-                    .next_encounter_debuff_duration = 0,
-                    .follow_up_start_line = -1
-                },
-                .has_roll = true,
-                .roll_chance_percent = 50,
-                .alternate = {
-                    .text = "The obelisk shatters, granting +25 Soul Points.",
-                    .hp_delta = 0,
-                    .sp_delta = 25,
-                    .next_encounter_debuff_type = 0,
-                    .next_encounter_debuff_stacks = 0,
-                    .next_encounter_debuff_duration = 0,
-                    .follow_up_start_line = -1
-                }
-            },
-            {
-                .label = "> Look back",
-                .primary = {
-                    .text = "Falling rock strikes you for -10 HP.",
-                    .hp_delta = -10,
-                    .sp_delta = 0,
-                    .next_encounter_debuff_type = 0,
-                    .next_encounter_debuff_stacks = 0,
-                    .next_encounter_debuff_duration = 0,
-                    .follow_up_start_line = -1
-                },
-                .has_roll = false,
-                .roll_chance_percent = 0,
-                .alternate = {0}
-            },
-            {
-                .label = "> Leave",
-                .primary = {
-                    .text = "A chill follows you as you step away (Fear 3 next encounter).",
-                    .hp_delta = 0,
-                    .sp_delta = 0,
-                    .next_encounter_debuff_type = 1,
-                    .next_encounter_debuff_stacks = 3,
-                    .next_encounter_debuff_duration = 3,
-                    .follow_up_start_line = 6
-                },
-                .has_roll = false,
-                .roll_chance_percent = 0,
-                .alternate = {0}
-            }
-        }
-    }
-};
-
-static PendingEncounterDebuff g_pending_encounter_debuff = {0};
-
-void clearPendingEncounterDebuff(void) {
-    g_pending_encounter_debuff = (PendingEncounterDebuff){0};
-}
-
-PendingEncounterDebuff peekPendingEncounterDebuff(void) {
-    return g_pending_encounter_debuff;
-}
-
-PendingEncounterDebuff consumePendingEncounterDebuff(void) {
-    PendingEncounterDebuff pending = g_pending_encounter_debuff;
-    g_pending_encounter_debuff = (PendingEncounterDebuff){0};
-    return pending;
-}
-
-int getRandomEventCount(void) {
-    return (int)(sizeof(kRandomEvents) / sizeof(kRandomEvents[0]));
-}
-
-const RandomEvent *getRandomEventById(int eventID) {
-    const int count = getRandomEventCount();
-    for (int i = 0; i < count; i++) {
-        if (kRandomEvents[i].id == eventID) {
-            return &kRandomEvents[i];
-        }
-    }
-    return NULL;
-}
-
-static void apply_single_outcome(const RandomEventOutcome *outcome, MC *mc,
-                                 int *out_line_start, int *out_line_count,
-                                 const char **out_result_text) {
-    if (outcome == NULL || mc == NULL) {
-        return;
-    }
-
-    mc->player.current_hp += outcome->hp_delta;
-    if (mc->player.current_hp < 0) {
-        mc->player.current_hp = 0;
-    } else if (mc->player.max_hp > 0 && mc->player.current_hp > mc->player.max_hp) {
-        mc->player.current_hp = mc->player.max_hp;
-    }
-
-    mc->sp += outcome->sp_delta;
-    if (mc->sp < 0) {
-        mc->sp = 0;
-    }
-
-    if (outcome->next_encounter_debuff_type != 0 && outcome->next_encounter_debuff_stacks > 0) {
-        g_pending_encounter_debuff.active = true;
-        g_pending_encounter_debuff.debuff_type = outcome->next_encounter_debuff_type;
-        g_pending_encounter_debuff.stacks = outcome->next_encounter_debuff_stacks;
-        g_pending_encounter_debuff.duration = outcome->next_encounter_debuff_duration;
-    }
-
-    if (out_result_text != NULL) {
-        *out_result_text = outcome->text;
-    }
-
-    if (out_line_start != NULL && out_line_count != NULL &&
-        outcome->follow_up_start_line >= 0) {
-        *out_line_start = outcome->follow_up_start_line;
-        *out_line_count = 2;
-    }
-}
-
-void applyRandomEventChoice(int eventID, int choiceIndex, MC *mc, Deck *masterDeck,
-                            int *out_line_start, int *out_line_count,
-                            const char **out_result_text) {
-    (void)masterDeck;
-    const RandomEvent *event = getRandomEventById(eventID);
-    if (event == NULL || mc == NULL || choiceIndex < 0 || choiceIndex >= event->choice_count) {
-        return;
-    }
-
-    const RandomEventChoice *choice = &event->choices[choiceIndex];
-    const RandomEventOutcome *chosen = &choice->primary;
-
-    if (choice->has_roll && (rand() % 100) >= choice->roll_chance_percent) {
-        chosen = &choice->alternate;
-    }
-
-    apply_single_outcome(chosen, mc, out_line_start, out_line_count, out_result_text);
-}
-
+// handles mystery events that can replace intermediate tiles, offering choices and outcomes (like card trades or HP gambles)
 void triggerRandomEvent(int eventID, int choiceIndex, MC *mc, Deck *masterDeck) {
-    applyRandomEventChoice(eventID, choiceIndex, mc, masterDeck, NULL, NULL, NULL);
+    // switch case for different random event scenarios based on Cyan's design doc
+    switch (eventID) {
+        case 1:
+            // e.g., Strange Altar: trade 10 health for 20 soul points
+            if (choiceIndex == 1) {
+                mc->player.current_hp -= 10;
+                mc->sp += 20;
+            }
+            break;
+            
+        default:
+            break;
+    }
 }
 
 // handles moving from one completed area to the next after defeating the area boss
