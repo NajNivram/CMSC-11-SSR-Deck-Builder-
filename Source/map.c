@@ -6,10 +6,15 @@
 
 // starting here this handles map generation and navigation(like player movement and many more)
 
-static MapTileType generateRandomTile(void) {
+static MapTileType generateRandomTile(bool beforeMiniboss) {
     const int roll = rand() % 100;
-    if (roll < 60) return MAP_TILE_COMBAT;
-    if (roll < 80) return MAP_TILE_SHOP;
+    if (beforeMiniboss) {
+        if (roll < 70) return MAP_TILE_COMBAT;
+        if (roll < 80) return MAP_TILE_SHOP;
+    } else {
+        if (roll < 60) return MAP_TILE_COMBAT;
+        if (roll < 80) return MAP_TILE_SHOP;
+    }
     return MAP_TILE_EVENT;
 }
 
@@ -34,8 +39,8 @@ void generateAreaMap(MapStep map[], int floorSize, int areaNumber) {
             map[step].top = MAP_TILE_BOSS;
             map[step].bottom = MAP_TILE_BOSS;
         } else {
-            map[step].top = generateRandomTile();
-            map[step].bottom = generateRandomTile();
+            map[step].top = generateRandomTile(step < 7);
+            map[step].bottom = generateRandomTile(step < 7);
         }
     }
 }
@@ -56,13 +61,13 @@ void completeCurrentTile(MapTileType tileType, MC *mc, const MapStep areaMap[],
     switch (tileType) {
         case MAP_TILE_COMBAT:
         case MAP_TILE_ELITE:
-            mc->sp += 100;
+            mc->sp += 200;
             break;
         case MAP_TILE_MINIBOSS:
-            mc->sp += 300;
+            mc->sp += 600;
             break;
         case MAP_TILE_BOSS:
-            mc->sp += 500;
+            mc->sp += 1000;
             break;
         default:
             break;
@@ -215,10 +220,10 @@ void triggerRandomEvent(int eventID, int choiceIndex, MC *mc, Deck *masterDeck) 
     // switch case for different random event scenarios based on Cyan's design doc
     switch (eventID) {
         case 1:
-            // e.g., Strange Altar: trade 10 health for 20 soul points
+            // e.g., Strange Altar: trade 10 health for 40 soul points
             if (choiceIndex == 1) {
                 mc->player.current_hp -= 10;
-                mc->sp += 20;
+                mc->sp += 40;
             }
             break;
             

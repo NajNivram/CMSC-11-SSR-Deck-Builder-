@@ -23,6 +23,8 @@ typedef struct {
     Texture2D enemySprites[ENEMY_SPRITE_COUNT];
     Texture2D forestFloor;
     Texture2D forestBackground;
+    Texture2D shopBackground;
+    Texture2D shopkeeper;
     Texture2D mapTiles;
     Texture2D grayscaleMapTiles;
     Texture2D icons;

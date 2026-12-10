@@ -111,6 +111,10 @@ bool LoadGameAssets(GameAssets *assets)
                                "Assets/Sprites/bg elements/bg_forest1_floor.png") &&
                   load_texture(&assets->forestBackground,
                                "Assets/Sprites/bg elements/bg_forest1.png") &&
+                  load_texture(&assets->shopBackground,
+                               "Assets/Sprites/bg elements/bg_forest_shop.png") &&
+                  load_texture(&assets->shopkeeper,
+                               "Assets/Sprites/spritesheets/dao_chi.png") &&
                   load_color_and_grayscale("Assets/Sprites/ui elements/tiles.png",
                                            &assets->mapTiles,
                                            &assets->grayscaleMapTiles) &&
@@ -154,6 +158,8 @@ void UnloadGameAssets(GameAssets *assets)
     }
     unload_texture(&assets->forestFloor);
     unload_texture(&assets->forestBackground);
+    unload_texture(&assets->shopBackground);
+    unload_texture(&assets->shopkeeper);
     unload_texture(&assets->mapTiles);
     unload_texture(&assets->grayscaleMapTiles);
     unload_texture(&assets->icons);

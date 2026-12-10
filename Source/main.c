@@ -9,6 +9,9 @@
 #include "../Include/map.h"
 #include <time.h>
 
+#define SHOP_OFFER_COUNT 3
+#define SHOP_REFRESH_COST 5
+
 // added by marvinn 12/09/26 20:00pm
 // this function switches the music track to the next one, stopping the current track if it's playing
 // what each line does:
@@ -29,6 +32,42 @@ static void switch_music_track(Music tracks[], int *activeTrack, int nextTrack)
     if (*activeTrack >= 0 && IsMusicValid(tracks[*activeTrack])) {
         PlayMusicStream(tracks[*activeTrack]);
     }
+}
+
+static int randomizeShopOffers(int cardDatabaseCount,
+                                const bool purchasedCards[MAX_DATABASE_CARDS],
+                                int offerIndices[SHOP_OFFER_COUNT],
+                                bool offerPurchased[SHOP_OFFER_COUNT])
+{
+    int availableIndices[MAX_DATABASE_CARDS];
+    int databaseCount = cardDatabaseCount;
+    if (databaseCount > MAX_DATABASE_CARDS) {
+        databaseCount = MAX_DATABASE_CARDS;
+    }
+    if (databaseCount < 0) {
+        databaseCount = 0;
+    }
+    int availableCount = 0;
+    for (int i = 0; i < databaseCount; i++) {
+        if (!purchasedCards[i]) {
+            availableIndices[availableCount++] = i;
+        }
+    }
+    int offerCount = 0;
+    for (int i = 0; i < SHOP_OFFER_COUNT; i++) {
+        offerIndices[i] = -1;
+        offerPurchased[i] = false;
+        if (availableCount == 0) {
+            continue;
+        }
+
+        const int chosen = rand() % availableCount;
+        offerIndices[i] = availableIndices[chosen];
+        availableIndices[chosen] = availableIndices[availableCount - 1];
+        availableCount--;
+        offerCount++;
+    }
+    return offerCount;
 }
 
 // this is the main function that initializes the window and loads the card database
@@ -140,6 +179,14 @@ int main(void)
     int activeResolutionSlot = -1;
     double lastSlotActivationTime = 0.0;
     int rewardOfferIndices[2] = {-1, -1};
+    int shopOfferIndices[SHOP_OFFER_COUNT] = {-1, -1, -1};
+    bool shopOfferPurchased[SHOP_OFFER_COUNT] = {false, false, false};
+    bool shopCardPurchased[MAX_DATABASE_CARDS] = {false};
+    bool shopOffersInitialized = false;
+    int shopRefreshCount = 0;
+    int shopkeeperExpression = 0;
+    char shopMessage[96] = "Choose a card to buy.";
+    char shopDialogue[96] = "Hover over a card to view its description.";
 
     GameScreen currentScreen = SCREEN_MENU;
     
@@ -533,6 +580,19 @@ int main(void)
         DrawTextureEx(assets.forestFloor, forestFloorPosition, 0.0f, 1.0f, WHITE);
         DrawRectangle(0, posY + 8, screenWidth, screenHeight - posY - 8,
                       Fade(BLACK, 0.92f));
+        const Rectangle skipBattleButton = {
+            16.0f, (float)(posY + 20), 140.0f, 48.0f
+        };
+        if (!battleLost &&
+            DrawButton(skipBattleButton, "Skip Battle", 18, DARKGRAY, GRAY,
+                       LIGHTGRAY, WHITE)) {
+            battle.enemy.current_hp = 0;
+            handle_battle_result(1, selectedMapTile, &mc, areaMap,
+                                 &mapProgression, &mapLane, &currentScreen,
+                                 &battleLost, &isResolvingTurn,
+                                 &activeResolutionSlot, cardDatabase,
+                                 cardDatabaseCount, rewardOfferIndices);
+        }
         DrawCenteredText((Rectangle){480.0f, 8.0f, 320.0f, 34.0f},
                          TextFormat("TURN %d", battle.round_number), 24, WHITE);
         const Rectangle playerHealthBar = {16.0f, 24.0f, 400.0f, 44.0f};
@@ -582,7 +642,7 @@ int main(void)
             slotsWidth + actionControlsGap + arrowButtonSize;
         const int slotStartX =
             posX + (rectWidth - actionControlsWidth) / 2;
-        const int slotY = 154;
+        const int slotY = posY - slotHeight - 8;
         const Vector2 mousePosition = GetMousePosition();
         Card detailCard = createEmptyCard();
         bool hasDetailCard = false;
@@ -863,7 +923,197 @@ int main(void)
         EndDrawing();
     }
 
-    else if (currentScreen == SCREEN_GAMEPLAY || currentScreen == SCREEN_SHOP ||
+    else if (currentScreen == SCREEN_SHOP) {
+        if (!shopOffersInitialized) {
+            for (int i = 0; i < MAX_DATABASE_CARDS; i++) {
+                shopCardPurchased[i] = false;
+            }
+            const int offerCount =
+                randomizeShopOffers(cardDatabaseCount, shopCardPurchased,
+                                    shopOfferIndices, shopOfferPurchased);
+            shopOffersInitialized = true;
+            shopRefreshCount = 0;
+            shopkeeperExpression = 0;
+            snprintf(shopDialogue, sizeof(shopDialogue),
+                     "Hover over a card to view its description.");
+            snprintf(shopMessage, sizeof(shopMessage), "%s",
+                     offerCount > 0 ? "Choose a card to buy."
+                                    : "No cards available for sale.");
+        }
+
+        BeginDrawing();
+        ClearBackground(DARKBLUE);
+        DrawTexture(assets.shopBackground, 0, 0, WHITE);
+
+        DrawSoulPointCounter(assets.spIcon, mc.sp,
+                             (Rectangle){0.0f, 0.0f,
+                                         (float)screenWidth, (float)screenHeight});
+        DrawCenteredText((Rectangle){570.0f, 54.0f, 660.0f, 44.0f},
+                         "DAO-CHI'S SHOP", 34, WHITE);
+
+        const float shopCardWidth = 180.0f;
+        const float shopCardHeight =
+            shopCardWidth * (float)assets.battleCardBackgrounds[0].height /
+            (float)assets.battleCardBackgrounds[0].width;
+        const float shopCardGap = 18.0f;
+        const float shopCardsWidth =
+            SHOP_OFFER_COUNT * shopCardWidth +
+            (SHOP_OFFER_COUNT - 1) * shopCardGap;
+        const float shopCardStartX = screenWidth - 24.0f - shopCardsWidth;
+        const float shopCardY = 142.0f;
+        const Vector2 mousePosition = GetMousePosition();
+        const Card *hoveredShopCard = NULL;
+
+        for (int i = 0; i < SHOP_OFFER_COUNT; i++) {
+            const Rectangle cardBounds = {
+                shopCardStartX + i * (shopCardWidth + shopCardGap),
+                shopCardY, shopCardWidth, shopCardHeight
+            };
+            const int databaseIndex = shopOfferIndices[i];
+            if (databaseIndex < 0 || databaseIndex >= cardDatabaseCount) {
+                DrawRectangleRec(cardBounds, Fade(DARKGRAY, 0.8f));
+                DrawCenteredText(cardBounds, "No card available", 16, WHITE);
+                continue;
+            }
+
+            const Card *card = &cardDatabase[databaseIndex];
+            if (CheckCollisionPointRec(mousePosition, cardBounds)) {
+                hoveredShopCard = card;
+            }
+            const int rarityIndex =
+                card->rarity >= 1 && card->rarity <= CARD_RARITY_COUNT
+                    ? card->rarity - 1
+                    : 0;
+            const Texture2D cardBackground =
+                assets.battleCardBackgrounds[rarityIndex];
+            const Rectangle cardSource = {
+                0.0f, 0.0f, (float)cardBackground.width,
+                (float)cardBackground.height
+            };
+            DrawTexturePro(cardBackground, cardSource, cardBounds,
+                           (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+            draw_wrapped_centered_text(
+                (Rectangle){cardBounds.x + 10.0f, cardBounds.y + 148.0f,
+                            cardBounds.width - 20.0f, 48.0f},
+                card->name, 17, WHITE);
+            draw_rarity_stars(
+                assets.rarityStarFont,
+                (Rectangle){cardBounds.x + 12.0f, cardBounds.y + 198.0f,
+                            cardBounds.width - 24.0f, 24.0f},
+                card->rarity);
+
+            const Rectangle buyButton = {
+                cardBounds.x, cardBounds.y + cardBounds.height + 8.0f,
+                cardBounds.width, 44.0f
+            };
+            if (shopOfferPurchased[i]) {
+                DrawButton(buyButton, "SOLD", 18, DARKGRAY, DARKGRAY,
+                           DARKGRAY, LIGHTGRAY);
+            } else if (DrawButton(
+                           buyButton, TextFormat("BUY - %d SP", card->price),
+                           17, DARKGRAY, GRAY, LIGHTGRAY, WHITE)) {
+                if (card->price < 0) {
+                    snprintf(shopMessage, sizeof(shopMessage),
+                             "This card has an invalid price.");
+                } else if (mc.sp < card->price) {
+                    snprintf(shopMessage, sizeof(shopMessage),
+                             "Not enough SP for %s.", card->name);
+                } else if (playerMasterDeck.count >= MAX_DECK) {
+                    snprintf(shopMessage, sizeof(shopMessage),
+                             "Your deck is full.");
+                } else {
+                    mc.sp -= card->price;
+                    playerMasterDeck.card[playerMasterDeck.count++] = *card;
+                    shopOfferPurchased[i] = true;
+                    shopCardPurchased[databaseIndex] = true;
+                    shopkeeperExpression = rand() % 4 == 0 ? 5 : 1;
+                    snprintf(shopDialogue, sizeof(shopDialogue),
+                             "Thank you for your patronage! UwU");
+                    snprintf(shopMessage, sizeof(shopMessage),
+                             "Purchased %s.", card->name);
+                }
+            }
+        }
+
+        const int shopkeeperFrame =
+            hoveredShopCard != NULL ? 2 : shopkeeperExpression;
+        const Rectangle shopkeeperSource = {
+            (shopkeeperFrame % 2) * (assets.shopkeeper.width / 2.0f),
+            (shopkeeperFrame / 2) * (assets.shopkeeper.height / 3.0f),
+            assets.shopkeeper.width / 2.0f,
+            assets.shopkeeper.height / 3.0f
+        };
+        const float shopkeeperHeight = screenHeight * 0.82f;
+        const Rectangle shopkeeperBounds = {
+            16.0f, screenHeight - shopkeeperHeight - 4.0f,
+            shopkeeperHeight * shopkeeperSource.width /
+                shopkeeperSource.height,
+            shopkeeperHeight
+        };
+        DrawTexturePro(assets.shopkeeper, shopkeeperSource, shopkeeperBounds,
+                       (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+
+        const Rectangle descriptionBounds = {
+            635.0f, 448.0f, 610.0f, 64.0f
+        };
+        DrawRectangleRec(descriptionBounds, Fade(BLACK, 0.72f));
+        DrawRectangleLinesEx(descriptionBounds, 2.0f, LIGHTGRAY);
+        if (hoveredShopCard != NULL) {
+            draw_wrapped_centered_text(
+                (Rectangle){descriptionBounds.x + 12.0f,
+                            descriptionBounds.y + 6.0f,
+                            descriptionBounds.width - 24.0f,
+                            descriptionBounds.height - 12.0f},
+                card_description(hoveredShopCard), 14, WHITE);
+        } else {
+            DrawCenteredText(descriptionBounds, shopDialogue, 14, LIGHTGRAY);
+        }
+
+        const int refreshCost = SHOP_REFRESH_COST * (shopRefreshCount + 1);
+        const Rectangle refreshButton = {
+            840.0f, 530.0f, 260.0f, 48.0f
+        };
+        if (DrawButton(refreshButton,
+                       TextFormat("Refresh - %d SP", refreshCost),
+                       20, DARKGRAY, GRAY, LIGHTGRAY, WHITE)) {
+            if (mc.sp < refreshCost) {
+                snprintf(shopMessage, sizeof(shopMessage),
+                         "Not enough SP to refresh.");
+            } else {
+                const int offerCount =
+                    randomizeShopOffers(cardDatabaseCount, shopCardPurchased,
+                                        shopOfferIndices, shopOfferPurchased);
+                if (offerCount == 0) {
+                    snprintf(shopMessage, sizeof(shopMessage),
+                             "No unpurchased cards remain.");
+                } else {
+                    mc.sp -= refreshCost;
+                    shopRefreshCount++;
+                    snprintf(shopDialogue, sizeof(shopDialogue),
+                             "Hover over a card to view its description.");
+                    snprintf(shopMessage, sizeof(shopMessage),
+                             "Stock refreshed for %d SP.", refreshCost);
+                }
+            }
+        }
+        DrawCenteredText((Rectangle){610.0f, 584.0f, 650.0f, 32.0f},
+                         shopMessage, 16, WHITE);
+
+        const Rectangle leaveShopButton = {
+            screenWidth - 190.0f, screenHeight - 66.0f, 170.0f, 48.0f
+        };
+        if (DrawButton(leaveShopButton, "Leave Shop", 20, DARKGRAY, GRAY,
+                       LIGHTGRAY, WHITE)) {
+            completeCurrentTile(selectedMapTile, &mc, areaMap,
+                                &mapProgression, &mapLane);
+            shopOffersInitialized = false;
+            shopRefreshCount = 0;
+            currentScreen = SCREEN_MAP;
+        }
+        EndDrawing();
+    }
+
+    else if (currentScreen == SCREEN_GAMEPLAY ||
              currentScreen == SCREEN_CAMP || currentScreen == SCREEN_EVENT) {
         BeginDrawing();
         ClearBackground(DARKBLUE);

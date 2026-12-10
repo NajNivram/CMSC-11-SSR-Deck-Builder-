@@ -520,18 +520,11 @@ void generateEnemyMove(Battle *battle) {
         battle->negated_player_slots[i] = false;
     }
 
-    int enemySlotPositions[BOARD_SLOTS] = {0, 1, 2, 3};
-    for (int i = 0; i < 2; i++) {
-        const int chosen = i + rand() % (BOARD_SLOTS - i);
-        const int temp = enemySlotPositions[i];
-        enemySlotPositions[i] = enemySlotPositions[chosen];
-        enemySlotPositions[chosen] = temp;
-    }
-    if (enemySlotPositions[0] > enemySlotPositions[1]) {
-        const int temp = enemySlotPositions[0];
-        enemySlotPositions[0] = enemySlotPositions[1];
-        enemySlotPositions[1] = temp;
-    }
+    static const int enemySlotPairs[9][2] = {
+        {0, 1}, {0, 2}, {0, 3}, {1, 2}, {1, 2},
+        {1, 3}, {1, 3}, {2, 3}, {2, 3}
+    };
+    const int *enemySlotPositions = enemySlotPairs[rand() % 9];
 
     const char *moves[2];
     moves[0] = selectEnemyPatternMove(battle);
